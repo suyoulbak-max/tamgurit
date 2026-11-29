@@ -138,7 +138,7 @@
 
     root.innerHTML = '<div class="admin-layout">' +
       '<aside class="admin-sidebar">' +
-      '<div class="admin-brand"><strong>고교학점제 탐구가이드</strong><span>읽기 전용 데모</span></div>' +
+      '<div class="admin-brand"><strong>탐구보고서 플러스</strong><span>읽기 전용 데모</span></div>' +
       sidebarButton("dashboard", "대시보드") +
       sidebarButton("posts", "일반 글 관리") +
       sidebarButton("columns", "칼럼 관리") +

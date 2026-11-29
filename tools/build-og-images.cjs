@@ -28,7 +28,9 @@ const style = `@font-face{font-family:SUIT;src:url(${font("SUIT-Variable.woff2")
 const items = [
   ...posts.filter((item) => item.status === "published").map((item) => ({ dir: "posts", kind: "탐구 가이드", item })),
   ...columns.filter((item) => item.status === "published").map((item) => ({ dir: "columns", kind: "칼럼", item })),
-  ...classes.map((item) => ({ dir: "classes", kind: "탐구 클래스", item }))
+  ...classes.map((item) => ({ dir: "classes", kind: "탐구 클래스", item })),
+  // Default card for pages without their own (config.shareImage): site name, tagline and domain.
+  { dir: "site", kind: config.tagline, item: { slug: "default", title: config.name }, brand: config.url.replace(/^https?:\/\//, "") }
 ];
 
 (async () => {
@@ -37,10 +39,10 @@ const items = [
   const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined });
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   let made = 0;
-  for (const { dir, kind, item } of items) {
+  for (const { dir, kind, item, brand } of items) {
     const file = path.join(OUT, dir + "-" + item.slug + ".png");
     if (!force && fs.existsSync(file)) continue;
-    await page.setContent(`<!doctype html><meta charset="utf-8"><style>${style}</style><div class="kind">${esc(kind)}</div><h1>${esc(item.title)}</h1><div class="brand"><img src="${logo}" alt="">${esc(config.name)}</div>`);
+    await page.setContent(`<!doctype html><meta charset="utf-8"><style>${style}</style><div class="kind">${esc(kind)}</div><h1>${esc(item.title)}</h1><div class="brand"><img src="${logo}" alt="">${esc(brand || config.name)}</div>`);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: file });
     made++;

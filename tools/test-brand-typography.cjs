@@ -61,7 +61,7 @@ const records = [];
         assert(metrics.readingSize === null || metrics.readingSize >= 17, `${file}: undersized reading copy`);
         assert.equal(metrics.homeLinks.length, 2, `${file}: header/footer branding missing`);
         for (const link of metrics.homeLinks) {
-          assert.equal(link.name, "탐구 플러스 리터러시 홈");
+          assert.equal(link.name, "탐구보고서 플러스 홈");
           assert.equal(new URL(link.href, base + file).href, base + "index.html");
         }
         const stem = file.replaceAll("/", "-").replace(".html", "") + "-" + width;
@@ -81,7 +81,7 @@ const records = [];
     await page.keyboard.press("Tab");
     assert.equal(await page.locator(":focus").textContent(), "본문 바로가기");
     await page.keyboard.press("Tab");
-    assert.equal(await page.locator(":focus").getAttribute("aria-label"), "탐구 플러스 리터러시 홈");
+    assert.equal(await page.locator(":focus").getAttribute("aria-label"), "탐구보고서 플러스 홈");
     assert.notEqual(await page.locator(":focus").evaluate(el => getComputedStyle(el).outlineStyle), "none");
     await Promise.all([page.waitForURL(base + "index.html"), page.keyboard.press("Enter")]);
     assert.equal(page.url(), base + "index.html");
@@ -90,12 +90,12 @@ const records = [];
       await route.fulfill({response, body:(await response.text()).replace('data-prerendered="true"', 'data-prerendered="false"')});
     });
     await page.goto(base + 'index.html');
-    assert.equal(await page.title(), '탐구보고서 작성·고교학점제 과목 선택 | 탐구 플러스 리터러시');
+    assert.equal(await page.title(), '탐구보고서 작성·고교학점제 과목 선택 | 탐구보고서 플러스');
     assert.equal(await page.locator('h1').textContent(), '과목 선택에서 탐구보고서·세특·대입 면접까지');
-    assert.equal(await page.locator('meta[property="og:site_name"]').getAttribute('content'), '탐구 플러스 리터러시');
+    assert.equal(await page.locator('meta[property="og:site_name"]').getAttribute('content'), '탐구보고서 플러스');
     const websites = await page.locator('script[type="application/ld+json"]').evaluateAll(nodes => nodes.map(n => JSON.parse(n.textContent)).filter(s => s['@type'] === 'WebSite'));
     assert.equal(websites.length, 1);
-    assert.equal(websites[0].name, '탐구 플러스 리터러시');
+    assert.equal(websites[0].name, '탐구보고서 플러스');
     fs.writeFileSync(path.join(output, "report.json"), JSON.stringify({ pages: pages.length, widths: [390, 1440], records, keyboard: "PASS", themes: "Existing light theme; no dark theme introduced", externalRequests: "blocked" }, null, 2));
     console.log(`Brand/typography PASS: ${pages.length} pages, ${records.length} viewport checks, 5 additional breakpoints, keyboard home link, local font loading.`);
   } finally { await browser.close(); server.close(); }
