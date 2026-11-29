@@ -247,13 +247,8 @@
       '<header class="site-header"><div class="container header-inner">' +
       brand(false) +
       '<nav class="nav" aria-label="주요 메뉴">' +
-      navLink("홈", "index.html", "home") +
       navLink("클래스", "classes/index.html", "classes") +
-      navLink("학년별", "categories/grade-guide.html", "categories", "grade-guide") +
-      navLink("과목별", "categories/subject-guide.html", "categories", "subject-guide") +
-      navLink("진로·계열별", "categories/track-guide.html", "categories", "track-guide") +
-      navLink("주제 예시", "categories/topic-examples.html", "categories", "topic-examples") +
-      navLink("세특 연결", "categories/student-record.html", "categories", "student-record") +
+      navLink("탐구보고서 분류", "categories/index.html", "categories") +
       navLink("면접 대비", "categories/interview.html", "categories", "interview") +
       navLink("칼럼·이슈", "columns/index.html", "columns") +
       navLink("소개", "about/index.html", "about") +
