@@ -1887,3 +1887,34 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+/* Paged card lists (tools/build-static.cjs pagedGrid) */
+[data-page-size] { scroll-margin-top: 96px; }
+[data-page-size] > [hidden] { display: none; }
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 28px;
+}
+.pager button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pager button[aria-current="page"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+.pager button:disabled { opacity: 0.4; cursor: default; }
+.pager span { padding: 0 4px; color: var(--muted, #667085); }

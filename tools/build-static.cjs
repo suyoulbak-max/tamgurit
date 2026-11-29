@@ -182,6 +182,20 @@ function columnCard(column, prefix = "") {
     '<p>' + esc(column.summary) + '</p><div class="card-footer"><span>' + esc(cleanDate(column)) + '</span><a class="button" href="' + prefix + 'columns/' + esc(column.slug) + '.html">읽기</a></div></article>';
 }
 
+// Long lists stay complete in the HTML (crawlable links) and are paged client-side; #<id>-<n> keeps the page across back navigation.
+const PAGE_SIZE = 12;
+function pagedGrid(id, cards) {
+  if (cards.length <= PAGE_SIZE) return '<div class="grid">' + cards.join("") + '</div>';
+  return '<div class="grid" id="' + id + '-list" data-page-size="' + PAGE_SIZE + '">' + cards.join("") + '</div><nav class="pager" aria-label="목록 페이지"></nav>';
+}
+const PAGER_SCRIPT = '<script>document.querySelectorAll("[data-page-size]").forEach(function (grid) {' +
+  'var cards = grid.children, size = +grid.dataset.pageSize, pages = Math.ceil(cards.length / size), nav = grid.nextElementSibling, key = "#" + grid.id + "-";' +
+  'function button(label, page, current) { var b = document.createElement("button"); b.type = "button"; b.textContent = label; b.disabled = page < 1 || page > pages; if (current) b.setAttribute("aria-current", "page"); b.addEventListener("click", function () { show(page); history.replaceState(null, "", key + page); grid.scrollIntoView({ block: "start" }); }); return b; }' +
+  'function show(page) { page = Math.min(Math.max(page || 1, 1), pages); for (var i = 0; i < cards.length; i++) cards[i].hidden = Math.floor(i / size) + 1 !== page; nav.textContent = ""; nav.appendChild(button("이전", page - 1)); var last = 0;' +
+  'for (var p = 1; p <= pages; p++) { if (p !== 1 && p !== pages && Math.abs(p - page) > 2) continue; if (p - last > 1) { var gap = document.createElement("span"); gap.textContent = "…"; nav.appendChild(gap); } nav.appendChild(button(String(p), p, p === page)); last = p; }' +
+  'nav.appendChild(button("다음", page + 1)); }' +
+  'var hash = location.hash.indexOf(key) === 0 ? parseInt(location.hash.slice(key.length), 10) : 0; show(hash); if (hash) grid.scrollIntoView({ block: "start" }); });</script>';
+
 function listBlock(title, items) {
   if (!Array.isArray(items) || !items.length) return "";
   return '<h2>' + esc(title) + '</h2><ul>' + items.map((item) => '<li>' + esc(item) + '</li>').join("") + '</ul>';
@@ -325,7 +339,7 @@ function renderHome() {
 }
 
 function renderPostIndex() {
-  const body = '<section class="section"><div class="container"><h1>탐구보고서 작성 가이드 전체 글</h1><p class="lead">학년, 과목, 진로·계열, 세특, 서류기반면접 준비 흐름에 맞춰 작성한 실전 가이드를 모았습니다. 각 글은 주제 선정뿐 아니라 자료 조사, 한계 분석, 기록과 말하기까지 연결합니다.</p><div class="grid">' + sortNewest(publishedPosts).map((item) => postCard(item, "../")).join("") + '</div></div></section>';
+  const body = '<section class="section"><div class="container"><h1>탐구보고서 작성 가이드 전체 글</h1><p class="lead">학년, 과목, 진로·계열, 세특, 서류기반면접 준비 흐름에 맞춰 작성한 실전 가이드를 모았습니다. 각 글은 주제 선정뿐 아니라 자료 조사, 한계 분석, 기록과 말하기까지 연결합니다.</p>' + pagedGrid("posts", sortNewest(publishedPosts).map((item) => postCard(item, "../"))) + '</div></section>' + PAGER_SCRIPT;
   return documentHtml({ title: "탐구보고서 작성 가이드 전체 글", description: "고교학점제 탐구보고서, 세특, 서류기반면접 준비 글 전체 목록입니다.", canonical: SITE_URL + "/posts/", prefix: "../", body, page: "posts", scripts: true });
 }
 
@@ -341,7 +355,7 @@ function renderCategoryIndex() {
 function renderCategory(category) {
   const matching = sortNewest(publishedPosts.filter((post) => inCategory(post, category.slug)));
   const body = '<section class="section"><div class="container"><p><a class="button" href="index.html">분류 전체</a></p><h1>' + esc(category.name) + '</h1><p class="lead">' + esc(category.description) + '</p>' +
-    '<p>각 글은 탐구 주제만 제시하지 않고 교과 개념, 자료 조사, 한계 분석, 세특 연결, 서류기반면접 질문을 함께 다룹니다. 학생의 실제 수업 경험과 학교 안내에 맞게 조정해 활용하세요.</p><div class="grid">' + matching.map((item) => postCard(item, "../")).join("") + '</div></div></section>';
+    '<p>각 글은 탐구 주제만 제시하지 않고 교과 개념, 자료 조사, 한계 분석, 세특 연결, 서류기반면접 질문을 함께 다룹니다. 학생의 실제 수업 경험과 학교 안내에 맞게 조정해 활용하세요.</p>' + pagedGrid("category", matching.map((item) => postCard(item, "../"))) + '</div></section>' + PAGER_SCRIPT;
   return documentHtml({ title: category.name, description: category.description, canonical: SITE_URL + "/categories/" + category.slug + ".html", prefix: "../", body, page: "categories", slug: category.slug, scripts: true });
 }
 
@@ -349,9 +363,9 @@ function renderColumnIndex() {
   const writing = sortNewest(publishedColumns.filter((item) => item.kind !== "issue"));
   const issues = sortNewest(publishedColumns.filter((item) => item.kind === "issue"));
   const body = '<section class="section compact"><div class="container"><h1>칼럼·입시교육 이슈</h1><p class="lead">탐구보고서 작성 관점과 입시·교육 변화의 해설을 구분해 읽으세요. 작성 칼럼은 질문과 근거를 다듬는 방법을, 이슈 해설은 확인된 발표의 적용 대상과 준비할 일을 다룹니다.</p><nav class="actions" aria-label="칼럼·이슈 바로가기"><a class="button" href="#writing">작성 칼럼</a><a class="button" href="#issues">입시·교육 이슈</a></nav></div></section>' +
-    '<section id="writing" class="section"><div class="container"><div class="section-header"><div><h2>탐구보고서 작성 칼럼</h2><p class="lead">질문 선정, 근거 분석, 한계와 성찰을 다루는 실전 작성 관점입니다.</p></div></div><div class="grid">' + writing.map((item) => columnCard(item, "../")).join("") + '</div></div></section>' +
+    '<section id="writing" class="section"><div class="container"><div class="section-header"><div><h2>탐구보고서 작성 칼럼</h2><p class="lead">질문 선정, 근거 분석, 한계와 성찰을 다루는 실전 작성 관점입니다.</p></div></div>' + pagedGrid("writing", writing.map((item) => columnCard(item, "../"))) + '</div></section>' +
     '<section id="issues" class="section"><div class="container"><div class="section-header"><div><h2>입시·교육 이슈 해설</h2><p class="lead">보도의 핵심뿐 아니라 학생과 학부모에게 무엇이 달라지는지 살펴보는 영역입니다.</p></div></div>' +
-    (issues.length ? '<div class="grid">' + issues.map((item) => columnCard(item, "../")).join("") + '</div>' : '<div class="notice-box"><strong>현재 발행된 이슈 해설은 없습니다.</strong><p>기사 제목만 모으거나 기존 작성 칼럼을 최신 뉴스로 바꿔 표시하지 않습니다. 확인된 공식 발표에 적용 학년도·대학·전형을 붙이고, 학생이 할 일과 아직 불확실한 내용을 구분한 해설을 선별해 이곳에 연결합니다.</p><p>입시 뉴스를 읽을 때는 보도일과 정책 적용일이 같은지, 발표가 확정 사항인지, 나에게 해당하는 학년·전형인지부터 확인하세요. 실제 준비 방법은 <a href="../posts/grade-3-interview-ready-report.html">대입 면접 준비 가이드</a>와 <a href="../posts/grade-2-subject-based-report.html">선택과목 기반 탐구 가이드</a>를 함께 활용할 수 있습니다.</p></div>') + '</div></section>';
+    (issues.length ? pagedGrid("issues", issues.map((item) => columnCard(item, "../"))) : '<div class="notice-box"><strong>현재 발행된 이슈 해설은 없습니다.</strong><p>기사 제목만 모으거나 기존 작성 칼럼을 최신 뉴스로 바꿔 표시하지 않습니다. 확인된 공식 발표에 적용 학년도·대학·전형을 붙이고, 학생이 할 일과 아직 불확실한 내용을 구분한 해설을 선별해 이곳에 연결합니다.</p><p>입시 뉴스를 읽을 때는 보도일과 정책 적용일이 같은지, 발표가 확정 사항인지, 나에게 해당하는 학년·전형인지부터 확인하세요. 실제 준비 방법은 <a href="../posts/grade-3-interview-ready-report.html">대입 면접 준비 가이드</a>와 <a href="../posts/grade-2-subject-based-report.html">선택과목 기반 탐구 가이드</a>를 함께 활용할 수 있습니다.</p></div>') + '</div></section>' + PAGER_SCRIPT;
   return documentHtml({ title: "탐구보고서 작성 칼럼·입시교육 이슈", description: "탐구보고서 작성 칼럼과 입시·교육 이슈 해설을 구분해 읽고 관련 실전 가이드로 연결합니다.", canonical: SITE_URL + "/columns/", prefix: "../", body, page: "columns", scripts: true });
 }
 
