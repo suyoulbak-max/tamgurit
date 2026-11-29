@@ -48,6 +48,18 @@ python -m http.server 8000
 
 ## 정적 페이지 생성과 검증
 
+새 글을 발행하거나 제목을 바꾸면 먼저 공유 이미지를 만듭니다(`assets/og/`에 커밋, 제목 변경 시 `--force`). Playwright 브라우저가 없으면 `PW_CHANNEL=msedge`로 설치된 Edge를 씁니다.
+
+```powershell
+node tools/build-og-images.cjs
+```
+
+추천도서는 `data/books.js`에 적습니다(책마다 그 책을 다룬 글의 `postSlug`와 글 속 경로 이름 `label`). 표지·ISBN·책 정보 링크는 카카오 책 검색 API로 받아 `data/books.meta.json`에 저장하고 커밋합니다. 키는 배포되지 않습니다.
+
+```powershell
+$env:KAKAO_REST_API_KEY="..."; node tools/fetch-books.cjs
+```
+
 `data/*.js`를 수정한 뒤 아래 명령을 실행합니다. HTML 원본을 직접 고치면 다음 생성 때 덮어씁니다.
 
 ```powershell

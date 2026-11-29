@@ -1,0 +1,17 @@
+// Books recommended inside published posts. Each entry belongs to the post that explains why to read it;
+// label is the reading path the post names. The /books/ hub groups them by post. Cover, ISBN and link come from tools/fetch-books.cjs (data/books.meta.json).
+window.SiteData = window.SiteData || {};
+window.SiteData.books = [
+  { label: "유전 정보 경로", postSlug: "grade-1-biology-reading-three-books-inquiry", title: "크리스퍼가 온다", author: "제니퍼 다우드나·새뮤얼 스턴버그", publisher: "프시케의숲", year: "2018" },
+  { label: "에너지 경로", postSlug: "grade-1-biology-reading-three-books-inquiry", title: "생명이란 무엇인가 · 정신과 물질", author: "에르빈 슈뢰딩거", publisher: "궁리", year: "2007" },
+  { label: "생태 경로", postSlug: "grade-1-biology-reading-three-books-inquiry", title: "인수공통 모든 전염병의 열쇠", author: "데이비드 쾀멘", publisher: "꿈꿀자유", year: "2022" },
+  { label: "자연·생명 분야", postSlug: "researcher-career-reading-three-books-reflection", title: "이중나선", author: "제임스 왓슨", publisher: "궁리", year: "2006" },
+  { label: "공학·물리 분야", postSlug: "researcher-career-reading-three-books-reflection", title: "파인만 씨, 농담도 잘하시네! 1", author: "리처드 파인만", publisher: "사이언스북스", year: "2000" },
+  { label: "사회·정책 분야", postSlug: "researcher-career-reading-three-books-reflection", title: "팩트풀니스", author: "한스 로슬링·올라 로슬링·안나 로슬링 뢴룬드", publisher: "김영사", year: "2019" },
+  { label: "환경 경로", postSlug: "grade-1-fashion-design-reading-three-books-inquiry", title: "내 몸과 지구를 살리는 옷 사용 설명서", author: "배온·배성호", publisher: "철수와영희", year: "2026", isbn: "9791171530526" },
+  { label: "인문학 경로", postSlug: "grade-1-fashion-design-reading-three-books-inquiry", title: "옷장 속 인문학", author: "김홍기", publisher: "중앙북스", year: "2016", isbn: "9788927807926" },
+  { label: "기술 경로", postSlug: "grade-1-fashion-design-reading-three-books-inquiry", title: "디지털 클로딩 개론", author: "고형석", publisher: "교문사", year: "2015", isbn: "9788936315153" },
+  { label: "좌표 입문", postSlug: "common-math2-reading-geometry-sets-logic-inquiry", title: "데카르트가 들려주는 좌표 이야기", author: "김승태", publisher: "자음과모음" },
+  { label: "집합·명제 연결", postSlug: "common-math2-reading-geometry-sets-logic-inquiry", title: "러셀이 들려주는 명제와 논리 이야기", author: "황선희", publisher: "자음과모음" },
+  { label: "대칭의 역사 확장", postSlug: "common-math2-reading-geometry-sets-logic-inquiry", title: "아름다움은 왜 진리인가", author: "이언 스튜어트", publisher: "승산" }
+];

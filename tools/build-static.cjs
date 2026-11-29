@@ -20,14 +20,17 @@ const CSS_VERSION = `content-${crypto.createHash("sha256").update(fs.readFileSyn
 
 const ctx = { window: { SiteData: {} } };
 vm.createContext(ctx);
-for (const file of ["site.config.js", "categories.js", "posts.js", "columns.js"]) {
+for (const file of ["site.config.js", "categories.js", "posts.js", "columns.js", "books.js"]) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, "data", file), "utf8"), ctx, { filename: file });
 }
-const { config, categories, posts, columns } = ctx.window.SiteData;
+const { config, categories, posts, columns, books } = ctx.window.SiteData;
 const publishedPosts = posts.filter((item) => item.status === "published");
 const publishedColumns = columns.filter((item) => item.status === "published");
 const categoryBySlug = new Map(categories.map((item) => [item.slug, item]));
 const postBySlug = new Map(publishedPosts.map((item) => [item.slug, item]));
+const BOOKS_CACHE = path.join(ROOT, "data/books.meta.json");
+const bookMeta = fs.existsSync(BOOKS_CACHE) ? JSON.parse(fs.readFileSync(BOOKS_CACHE, "utf8")) : {};
+for (const book of books) if (!postBySlug.has(book.postSlug)) throw new Error(`book "${book.title}" points to unpublished post: ${book.postSlug}`);
 
 function validateSlugs(items, kind) {
   const seen = new Set();
@@ -48,6 +51,13 @@ const esc = (value) => String(value == null ? "" : value)
   .replace(/"/g, "&quot;");
 const jsonld = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
 const cleanDate = (item) => item.updatedAt || item.publishedAt || "";
+// Per-article share cards come from tools/build-og-images.cjs; pages without one fall back to config.shareImage.
+const OG_WIDTH = 1200;
+const OG_HEIGHT = 630;
+const ogImage = (dir, slug) => {
+  const rel = "assets/og/" + dir + "-" + slug + ".png";
+  return fs.existsSync(path.join(ROOT, rel)) ? rel : null;
+};
 const sortNewest = (items) => items.slice().sort((a, b) => String(cleanDate(b)).localeCompare(String(cleanDate(a))));
 
 function write(rel, content) {
@@ -97,6 +107,7 @@ function header(prefix) {
     '<a href="' + p + 'categories/student-record.html">세특 연결</a>' +
     '<a href="' + p + 'categories/interview.html">면접 대비</a>' +
     '<a href="' + p + 'columns/index.html">칼럼·이슈</a>' +
+    '<a href="' + p + 'books/index.html">추천도서</a>' +
     '<a href="' + p + 'about/index.html">소개</a>' +
     '</nav></div></header>';
 }
@@ -121,8 +132,9 @@ function footer(prefix) {
     '<a href="' + p + 'contact/index.html">문의 양식으로 연락하기</a></div></footer>';
 }
 
-function documentHtml({ title, description, canonical, prefix = "", body, type = "website", schemas = [], naver = false, page = "", slug = "", scripts = false, ads = true }) {
+function documentHtml({ title, description, canonical, prefix = "", body, type = "website", schemas = [], naver = false, page = "", slug = "", scripts = false, ads = true, image = null }) {
   const fullTitle = title === config.name ? title : title + " | " + config.name;
+  const share = image ? { url: SITE_URL + "/" + image, width: OG_WIDTH, height: OG_HEIGHT, alt: title } : { url: SITE_URL + "/" + config.shareImage, width: config.shareImageWidth, height: config.shareImageHeight, alt: config.shareImageAlt };
   return '<!doctype html>\n<html lang="ko">\n<head>\n' +
     '<meta name="google-adsense-account" content="' + ADSENSE + '">\n' +
     (ads ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE + '" crossorigin="anonymous"></script>\n' : '') +
@@ -133,15 +145,15 @@ function documentHtml({ title, description, canonical, prefix = "", body, type =
     '<meta property="og:type" content="' + type + '">\n<meta property="og:title" content="' + esc(fullTitle) + '">\n' +
     '<meta property="og:description" content="' + esc(description) + '">\n<meta property="og:url" content="' + canonical + '">\n' +
     '<meta property="og:site_name" content="' + esc(config.name) + '">\n<meta property="og:locale" content="ko_KR">\n' +
-    '<meta property="og:image" content="' + SITE_URL + '/' + esc(config.shareImage) + '">\n' +
-    '<meta property="og:image:secure_url" content="' + SITE_URL + '/' + esc(config.shareImage) + '">\n' +
+    '<meta property="og:image" content="' + esc(share.url) + '">\n' +
+    '<meta property="og:image:secure_url" content="' + esc(share.url) + '">\n' +
     '<meta property="og:image:type" content="image/png">\n' +
-    '<meta property="og:image:width" content="' + esc(config.shareImageWidth) + '">\n' +
-    '<meta property="og:image:height" content="' + esc(config.shareImageHeight) + '">\n' +
-    '<meta property="og:image:alt" content="' + esc(config.shareImageAlt) + '">\n' +
+    '<meta property="og:image:width" content="' + esc(share.width) + '">\n' +
+    '<meta property="og:image:height" content="' + esc(share.height) + '">\n' +
+    '<meta property="og:image:alt" content="' + esc(share.alt) + '">\n' +
     '<meta name="twitter:card" content="summary_large_image">\n' +
-    '<meta name="twitter:image" content="' + SITE_URL + '/' + esc(config.shareImage) + '">\n' +
-    '<meta name="twitter:image:alt" content="' + esc(config.shareImageAlt) + '">\n' +
+    '<meta name="twitter:image" content="' + esc(share.url) + '">\n' +
+    '<meta name="twitter:image:alt" content="' + esc(share.alt) + '">\n' +
     '<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">\n' +
     '<link rel="preload" href="' + prefix + 'assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>\n' +
     schemas.map((schema) => '<script type="application/ld+json"' + (schema['@type'] === 'WebSite' ? ' id="website-schema"' : '') + '>' + jsonld(schema) + '</script>\n').join("") +
@@ -216,8 +228,8 @@ function renderPostExtras(post) {
     '<section class="faq-list"><h2>자주 묻는 질문</h2>' + faq.map((item) => '<details><summary>' + esc(item.question) + '</summary><p>' + esc(item.answer) + '</p></details>').join("") + '</section>';
 }
 
-function articleSchema(item, url, type = "Article") {
-  return { "@context": "https://schema.org", "@type": type, headline: item.title, description: item.summary || "", datePublished: item.publishedAt, dateModified: cleanDate(item), author: { "@type": "Organization", name: item.authorName || config.ownerName }, publisher: { "@type": "Organization", name: config.name, url: SITE_URL }, mainEntityOfPage: url, url };
+function articleSchema(item, url, type = "Article", image = null) {
+  return { "@context": "https://schema.org", "@type": type, headline: item.title, description: item.summary || "", image: SITE_URL + "/" + (image || config.shareImage), datePublished: item.publishedAt, dateModified: cleanDate(item), author: { "@type": "Organization", name: item.authorName || config.ownerName }, publisher: { "@type": "Organization", name: config.name, url: SITE_URL }, mainEntityOfPage: url, url };
 }
 
 function breadcrumbSchema(names) {
@@ -226,6 +238,38 @@ function breadcrumbSchema(names) {
 
 function faqSchema(items) {
   return { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })) };
+}
+
+function bookCard(book) {
+  const meta = bookMeta[book.title] || {};
+  return '<article class="book-card">' +
+    (meta.image ? '<img class="book-cover" src="' + esc(meta.image) + '" alt="《' + esc(book.title) + '》 표지" width="56" height="80" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') +
+    '<div><span class="book-label">' + esc(book.label) + '</span><h3>《' + esc(book.title) + '》</h3>' +
+    (meta.link ? '<a class="book-link" href="' + esc(meta.link) + '" rel="noopener" target="_blank">책 정보</a>' : '') + '</div></article>';
+}
+
+// Short labels match the header menu; only categories that contain a reading post become filters.
+const BOOK_FILTERS = { "grade-guide": "학년별", "subject-guide": "과목별", "track-guide": "진로·계열별", "topic-examples": "주제 예시", "student-record": "세특 연결", "interview": "면접 대비" };
+
+function renderBooks() {
+  const bookPosts = [...new Set(books.map((book) => book.postSlug))].map((slug) => postBySlug.get(slug))
+    .sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)));
+  const filters = Object.keys(BOOK_FILTERS).filter((slug) => bookPosts.some((post) => inCategory(post, slug)));
+  const list = { "@context": "https://schema.org", "@type": "ItemList", name: "글과 함께 고른 추천도서", itemListElement: books.map((book, index) => ({ "@type": "ListItem", position: index + 1, item: Object.assign({ "@type": "Book", name: book.title, author: book.author, publisher: book.publisher, url: SITE_URL + "/posts/" + book.postSlug + ".html" }, bookMeta[book.title] ? { isbn: bookMeta[book.title].isbn } : {}) })) };
+  const groups = bookPosts.map((post) => {
+    const picked = books.filter((book) => book.postSlug === post.slug);
+    return '<section class="book-group" data-categories="' + esc(filters.filter((slug) => inCategory(post, slug)).join(" ")) + '">' +
+      '<p class="book-group-meta">이 글에서 고른 책 ' + picked.length + '권 · ' + esc(String(post.publishedAt).replace(/-/g, ".")) + '</p>' +
+      '<h2><a href="../posts/' + esc(post.slug) + '.html">' + esc(post.title) + '</a></h2><p>' + esc(post.summary) + '</p>' +
+      '<a class="book-more" href="../posts/' + esc(post.slug) + '.html">고르는 기준과 쓰는 법 읽기 →</a>' +
+      '<div class="book-grid">' + picked.map(bookCard).join("") + '</div></section>';
+  }).join("");
+  const body = '<section class="section compact"><div class="container"><h1>추천도서</h1><p class="lead">책 제목만 나열하지 않습니다. 책마다 왜 읽는지, 어느 부분에서 어떤 질문을 찾고 어떻게 기록하는지 설명한 글과 함께 묶었습니다. 같은 제목도 판본마다 역자·쪽수가 다르니, 실제로 읽은 판의 서지와 장·쪽을 기록하세요.</p>' +
+    '<div class="book-filter" role="group" aria-label="분류로 걸러 보기"><button type="button" data-filter="all" aria-pressed="true">전체</button>' +
+    filters.map((slug) => '<button type="button" data-filter="' + slug + '" aria-pressed="false">' + esc(BOOK_FILTERS[slug]) + '</button>').join("") + '</div>' +
+    groups + '</div></section>' +
+    '<script>document.querySelectorAll(".book-filter button").forEach(function (button) { button.addEventListener("click", function () { var value = button.dataset.filter; document.querySelectorAll(".book-filter button").forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); }); document.querySelectorAll(".book-group").forEach(function (group) { group.hidden = value !== "all" && group.dataset.categories.split(" ").indexOf(value) < 0; }); }); });</script>';
+  return documentHtml({ title: "추천도서", description: "생명과학·연구자 진로·패션디자인·수학 독서 글에서 고른 고등학생 추천도서입니다. 글마다 책을 고른 기준과 탐구 질문, 감상문·보고서 쓰는 법을 함께 안내합니다.", canonical: SITE_URL + "/books/", prefix: "../", body, page: "books", schemas: [list] });
 }
 
 function renderPost(post) {
@@ -238,13 +282,14 @@ function renderPost(post) {
     '<div class="article-top-grid"><section class="article-brief toc-box"><h2>목차</h2><ol class="number-list">' + (post.tableOfContents || []).map((item) => '<li>' + esc(String(item).replace(/^\s*\d+[.)]\s+/, '')) + '</li>').join("") + '</ol></section>' +
     '<section class="article-brief summary-box"><h2>핵심 요약</h2><ul class="check-list">' + (post.summaryPoints || post.keyPoints || []).slice(0, 4).map((item) => '<li><span aria-hidden="true">✓</span>' + esc(item) + '</li>').join("") + '</ul></section></div>' +
     (post.content || "") + (post.fullArticle ? "" : renderPostExtras(post)) +
+    (books.some((book) => book.postSlug === post.slug) ? '<section class="post-books"><h2>이 글에서 다룬 도서</h2><div class="book-grid">' + books.filter((book) => book.postSlug === post.slug).map(bookCard).join("") + '</div><p><a href="../books/index.html">추천도서 전체 보기</a></p></section>' : '') +
     (related.length ? '<h2>관련 글</h2><div class="grid two">' + related.map((item) => postCard(item, "../")).join("") + '</div>' : '') +
     '<div class="notice-box"><strong>운영자 안내</strong><p>이 글은 일반 교육 정보이며 특정 대학 합격·학생부 평가·면접 결과를 보장하지 않습니다. 학교와 대학의 공식 안내를 함께 확인해 주세요.</p></div>' +
     '<section class="author-box"><h2>글 작성자</h2><strong>' + esc(post.authorName || config.ownerName) + '</strong><p>' + esc(config.ownerBio) + '</p></section></div>' +
     '<aside class="aside"><div class="panel"><h3>핵심 포인트</h3><ul class="list">' + (post.keyPoints || []).map((item) => '<li>' + esc(item) + '</li>').join("") + '</ul></div>' +
     '<div class="panel"><h3>글 정보</h3><p><a href="../author/index.html">' + esc(config.ownerName || post.authorName) + '</a></p><p>' + esc(config.ownerBio) + '</p></div>' +
     '<div class="panel"><h3>분류</h3><p>' + categoriesOf(post).map((category) => '<a href="../categories/' + esc(category.slug) + '.html">' + esc(category.name) + '</a>').join('<br>') + '</p></div></aside></article>';
-  return documentHtml({ title: post.title, description: post.summary, canonical, prefix: "../", body: article, type: "article", schemas: [articleSchema(post, canonical), breadcrumbSchema([{ name: "홈", url: SITE_URL + "/" }, { name: "탐구 글", url: SITE_URL + "/posts/" }, { name: post.title, url: canonical }]), ...(post.fullArticle ? [] : [faqSchema(postFaq(post))])], page: "post-detail", slug: post.slug, scripts: true, ads: post.ads !== false });
+  return documentHtml({ title: post.title, description: post.summary, canonical, prefix: "../", body: article, type: "article", image: ogImage("posts", post.slug), schemas: [articleSchema(post, canonical, "Article", ogImage("posts", post.slug)), breadcrumbSchema([{ name: "홈", url: SITE_URL + "/" }, { name: "탐구 글", url: SITE_URL + "/posts/" }, { name: post.title, url: canonical }]), ...(post.fullArticle ? [] : [faqSchema(postFaq(post))])], page: "post-detail", slug: post.slug, scripts: true, ads: post.ads !== false });
 }
 
 function renderColumn(column) {
@@ -258,7 +303,7 @@ function renderColumn(column) {
     (related.length ? '<h2>함께 볼 글</h2><div class="grid two">' + related.map((item) => postCard(item, "../")).join("") + '</div>' : '') +
     '<p class="back-link"><a href="index.html">← 칼럼 목록으로 돌아가기</a></p></div><aside class="aside"><div class="panel"><h3>태그</h3><p>' + esc((column.tags || []).join(", ")) + '</p></div>' +
     '<div class="panel"><h3>안내</h3><p>공식 교육·입시 정보는 학교, 교육청, 대학 입학처 자료를 함께 확인하세요.</p></div></aside></article>';
-  return documentHtml({ title: column.title, description: column.summary, canonical, prefix: "../", body, type: "article", schemas: [articleSchema(column, canonical, "BlogPosting"), breadcrumbSchema([{ name: "홈", url: SITE_URL + "/" }, { name: "칼럼", url: SITE_URL + "/columns/" }, { name: column.title, url: canonical }])], page: "column-detail", slug: column.slug, scripts: true, ads: column.ads !== false });
+  return documentHtml({ title: column.title, description: column.summary, canonical, prefix: "../", body, type: "article", image: ogImage("columns", column.slug), schemas: [articleSchema(column, canonical, "BlogPosting", ogImage("columns", column.slug)), breadcrumbSchema([{ name: "홈", url: SITE_URL + "/" }, { name: "칼럼", url: SITE_URL + "/columns/" }, { name: column.title, url: canonical }])], page: "column-detail", slug: column.slug, scripts: true, ads: column.ads !== false });
 }
 
 function renderHome() {
@@ -312,7 +357,7 @@ function renderColumnIndex() {
 
 const trustPages = {
   about: { title: "사이트 소개", description: "탐구보고서 작성 가이드의 목적, 독자, 콘텐츠 작성 기준을 안내합니다.", html: '<h2>이 사이트가 하는 일</h2><p>고교학점제에서는 과목 선택, 수업 활동, 탐구보고서, 세특 기록, 서류기반면접이 따로 움직이지 않습니다. 이 사이트는 학생이 한 번의 탐구를 보고서에서 끝내지 않고 학생부 기록과 면접 답변까지 설명할 수 있도록 흐름을 정리합니다.</p><h2>누구에게 도움이 되나요?</h2><p>탐구 주제를 정하기 막막한 고등학생, 자녀의 과목 선택과 탐구 활동을 이해하려는 학부모, 보고서 내용을 세특과 면접 질문으로 연결하려는 학생을 위해 구성했습니다.</p><h2>콘텐츠 작성 기준</h2><p>특정 대학 합격이나 학생부 평가 결과를 보장하지 않습니다. 학년, 과목, 진로·계열, 탐구 질문, 자료 조사, 한계와 보완, 세특 포인트, 면접 꼬리질문을 현실적인 교육 정보 기준으로 연결합니다.</p><h2>활용 순서</h2><p>학년별 글에서 현재 단계의 깊이를 확인하고, 과목별 글에서 수업 개념과 연결한 질문을 찾으세요. 진로·계열별 글로 방향을 좁힌 뒤 면접 대비 글과 칼럼으로 자신의 탐구를 말로 설명하는 연습을 이어가면 좋습니다.</p>' },
-  author: { title: "운영자 소개", description: "탐구가이드 편집팀의 콘텐츠 원칙과 검토 기준을 소개합니다.", html: '<h2>탐구가이드 편집팀</h2><p>탐구가이드 편집팀은 고교학점제 환경에서 학생의 과목 선택, 탐구보고서 작성, 세특 기록, 서류기반면접 준비가 어떻게 연결되는지 학생과 학부모 눈높이로 정리합니다. 좋은 제목을 나열하기보다 학생이 자신의 탐구 과정을 이해하고 직접 설명하도록 구조화된 안내를 만드는 데 초점을 둡니다.</p><h2>전문성의 기준</h2><p>탐구보고서는 학년, 과목, 진로·계열, 수업 개념, 자료 조사 수준에 따라 방향이 달라집니다. 이 요소를 분리하지 않고 주제 선정부터 세특 포인트와 면접 꼬리질문까지 이어지는 흐름으로 검토합니다.</p><h2>콘텐츠 검토 관점</h2><p>합격을 보장하거나 성과를 과장하는 표현, 학생이 실제로 설명하기 어려운 문장을 피합니다. 대신 주제 선택 이유, 탐구 과정, 근거 자료, 한계와 보완점, 후속 질문처럼 학생이 직접 답할 수 있는 요소를 중심으로 안내합니다.</p><h2>운영 철학</h2><p>이 사이트는 보고서를 대신 써주는 곳이 아닙니다. 좋은 탐구는 멋진 제목보다 좋은 질문에서 시작하고, 좋은 기록은 면접에서 자신의 말로 다시 설명할 수 있을 때 힘을 갖는다고 봅니다.</p><h2>제작 방식과 검토의 한계</h2><p>일부 가이드는 AI를 활용해 작성·정리하며, 공식 자료와 코드·계산·화면 검사는 확인 가능한 범위에서 구분해 수행합니다. 자동 재검사는 사람의 검토나 교육 전문가 감수를 뜻하지 않습니다. 설명용 가상 사례는 실제 학생의 활동·합격 사례가 아니며, 이 사이트의 자체 점검표도 대학 공식 평가표가 아닙니다. 오류 제보는 문의 페이지의 문의 양식를 이용해 주세요.</p>' },
+  author: { title: "운영자 소개", description: "탐구가이드 편집팀의 콘텐츠 원칙과 검토 기준을 소개합니다.", html: '<h2>탐구가이드 편집팀</h2><p>탐구가이드 편집팀은 고교학점제 환경에서 학생의 과목 선택, 탐구보고서 작성, 세특 기록, 서류기반면접 준비가 어떻게 연결되는지 학생과 학부모 눈높이로 정리합니다. 좋은 제목을 나열하기보다 학생이 자신의 탐구 과정을 이해하고 직접 설명하도록 구조화된 안내를 만드는 데 초점을 둡니다.</p><h2>전문성의 기준</h2><p>탐구보고서는 학년, 과목, 진로·계열, 수업 개념, 자료 조사 수준에 따라 방향이 달라집니다. 이 요소를 분리하지 않고 주제 선정부터 세특 포인트와 면접 꼬리질문까지 이어지는 흐름으로 검토합니다.</p><h2>콘텐츠 검토 관점</h2><p>합격을 보장하거나 성과를 과장하는 표현, 학생이 실제로 설명하기 어려운 문장을 피합니다. 대신 주제 선택 이유, 탐구 과정, 근거 자료, 한계와 보완점, 후속 질문처럼 학생이 직접 답할 수 있는 요소를 중심으로 안내합니다.</p><h2>운영 철학</h2><p>이 사이트는 보고서를 대신 써주는 곳이 아닙니다. 좋은 탐구는 멋진 제목보다 좋은 질문에서 시작하고, 좋은 기록은 면접에서 자신의 말로 다시 설명할 수 있을 때 힘을 갖는다고 봅니다.</p><h2>제작 방식과 검토의 한계</h2><p>일부 가이드는 AI를 활용해 작성·정리하며, 공식 자료와 코드·계산·화면 검사는 확인 가능한 범위에서 구분해 수행합니다. 자동 재검사는 사람의 검토나 교육 전문가 감수를 뜻하지 않습니다. 설명용 가상 사례는 실제 학생의 활동·합격 사례가 아니며, 이 사이트의 자체 점검표도 대학 공식 평가표가 아닙니다. 오류 제보는 문의 페이지의 문의 양식을 이용해 주세요.</p>' },
   contact: { title: "문의하기", description: "콘텐츠 오류 제보와 의견을 문의 양식으로 보내주세요. 답변은 입력하신 이메일로 안내합니다.", html: fs.readFileSync(path.join(ROOT, "data/contact.html"), "utf8").replace("{{access_key}}", esc(config.web3formsAccessKey)).replace("{{site_name}}", esc(config.name)) },
   privacy: { title: "개인정보처리방침", description: "문의 양식, Web3Forms 전달, 호스팅과 Google 광고 서비스의 정보 처리를 안내합니다.", html: fs.readFileSync(path.join(ROOT, "data/privacy.html"), "utf8").replace("{{owner_name}}", esc(config.ownerName)) },
   terms: { title: "이용약관", description: "사이트 콘텐츠 이용 조건과 이용자 책임을 안내합니다.", html: '<p class="doc-updated">최종 업데이트: 2026-10-15</p><h2>1. 목적과 제공 서비스</h2><p>본 약관은 사이트의 콘텐츠 이용 조건을 안내합니다. 사이트는 고교학점제 이해, 과목 선택, 탐구보고서 작성, 세특 연결, 서류기반면접 준비에 관한 일반 교육 정보를 제공합니다.</p><h2>2. 콘텐츠 이용</h2><p>글은 개인 학습과 진로 탐색을 위한 참고 자료로 이용할 수 있습니다. 출처 표시 없는 무단 복제, 대량 재배포, 상업적 전재, 자동 수집은 제한됩니다.</p><h2>3. 이용자의 책임</h2><p>학교 교육과정, 교과 담당교사의 안내, 대학 입학처의 공식 자료를 함께 확인해야 합니다. 탐구보고서 작성 시 표절, 허위 작성, 대리 작성은 허용되지 않습니다.</p><h2>4. 금지 행위</h2><p>사이트 운영 방해, 허위 정보 제공, 악성 코드 삽입, 과도한 자동 접근, 타인의 권리 침해 행위를 금지합니다.</p><h2>5. 서비스 변경과 책임 제한</h2><p>정확한 정보 제공을 위해 콘텐츠와 구조를 수정할 수 있습니다. 사이트는 개별 학생의 평가 결과, 대학 합격 여부, 면접 결과를 보장하지 않습니다.</p><h2>6. 문의</h2><p>콘텐츠 이용 문의는 <a href="../contact/index.html">문의 양식</a>으로 보내주세요.</p>' },
@@ -328,12 +373,12 @@ function renderHtmlSitemap() {
   const categoryLinks = indexableCategories.map((item) => '<li><a href="../categories/' + esc(item.slug) + '.html">' + esc(item.name) + '</a> — ' + esc(item.description) + '</li>').join("");
   const postLinks = sortNewest(publishedPosts).map((item) => '<li><a href="../posts/' + esc(item.slug) + '.html">' + esc(item.title) + '</a></li>').join("");
   const columnLinks = sortNewest(publishedColumns).map((item) => '<li><a href="../columns/' + esc(item.slug) + '.html">' + esc(item.title) + '</a></li>').join("");
-  const body = '<section class="section"><div class="container"><h1>사이트맵</h1><p class="lead">탐구보고서 작성 가이드의 모든 주요 페이지를 한곳에서 확인할 수 있습니다.</p><div class="trust-content"><h2>주요 안내</h2><ul><li><a href="../index.html">홈</a></li><li><a href="../about/index.html">사이트 소개</a></li><li><a href="../author/index.html">운영자 소개</a></li><li><a href="../contact/index.html">문의하기</a></li></ul><h2>분류별 가이드</h2><ul>' + categoryLinks + '</ul><h2>탐구 글</h2><ul>' + postLinks + '</ul><h2>칼럼</h2><ul>' + columnLinks + '</ul><h2>운영 정책</h2><ul><li><a href="../privacy/index.html">개인정보처리방침</a></li><li><a href="../terms/index.html">이용약관</a></li><li><a href="../disclaimer/index.html">면책고지</a></li></ul></div></div></section>';
+  const body = '<section class="section"><div class="container"><h1>사이트맵</h1><p class="lead">탐구보고서 작성 가이드의 모든 주요 페이지를 한곳에서 확인할 수 있습니다.</p><div class="trust-content"><h2>주요 안내</h2><ul><li><a href="../index.html">홈</a></li><li><a href="../books/index.html">추천도서</a></li><li><a href="../about/index.html">사이트 소개</a></li><li><a href="../author/index.html">운영자 소개</a></li><li><a href="../contact/index.html">문의하기</a></li></ul><h2>분류별 가이드</h2><ul>' + categoryLinks + '</ul><h2>탐구 글</h2><ul>' + postLinks + '</ul><h2>칼럼</h2><ul>' + columnLinks + '</ul><h2>운영 정책</h2><ul><li><a href="../privacy/index.html">개인정보처리방침</a></li><li><a href="../terms/index.html">이용약관</a></li><li><a href="../disclaimer/index.html">면책고지</a></li></ul></div></div></section>';
   return documentHtml({ title: "사이트맵", description: "탐구보고서 작성 가이드의 분류, 글, 칼럼, 운영 정책 페이지 목록입니다.", canonical: SITE_URL + "/sitemap/", prefix: "../", body, ads: false });
 }
 
 function sitemapXml() {
-  const staticUrls = [SITE_URL + "/", SITE_URL + "/categories/", ...indexableCategories.map((item) => SITE_URL + "/categories/" + item.slug + ".html"), SITE_URL + "/posts/", SITE_URL + "/columns/", SITE_URL + "/author/", SITE_URL + "/about/", SITE_URL + "/contact/", SITE_URL + "/privacy/", SITE_URL + "/terms/", SITE_URL + "/disclaimer/", SITE_URL + "/sitemap/"];
+  const staticUrls = [SITE_URL + "/", SITE_URL + "/categories/", ...indexableCategories.map((item) => SITE_URL + "/categories/" + item.slug + ".html"), SITE_URL + "/posts/", SITE_URL + "/columns/", SITE_URL + "/books/", SITE_URL + "/author/", SITE_URL + "/about/", SITE_URL + "/contact/", SITE_URL + "/privacy/", SITE_URL + "/terms/", SITE_URL + "/disclaimer/", SITE_URL + "/sitemap/"];
   const entries = staticUrls.map((loc) => ({ loc }))
     .concat(publishedPosts.map((item) => ({ loc: SITE_URL + "/posts/" + item.slug + ".html", lastmod: cleanDate(item) })))
     .concat(publishedColumns.map((item) => ({ loc: SITE_URL + "/columns/" + item.slug + ".html", lastmod: cleanDate(item) })));
@@ -352,6 +397,7 @@ for (const category of indexableCategories) write("categories/" + category.slug 
 write("columns/index.html", renderColumnIndex());
 for (const column of publishedColumns) write("columns/" + column.slug + ".html", renderColumn(column));
 for (const [key, page] of Object.entries(trustPages)) write(key + "/index.html", renderTrustPage(key, page));
+write("books/index.html", renderBooks());
 write("sitemap/index.html", renderHtmlSitemap());
 write("sitemap.xml", sitemapXml());
 
