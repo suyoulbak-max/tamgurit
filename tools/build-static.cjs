@@ -726,11 +726,26 @@ function renderTrustPage(key, page) {
   return documentHtml({ title: page.title, description: page.description, canonical: SITE_URL + "/" + key + "/", prefix: "../", body, page: key, ads: false });
 }
 
+// HTML sitemap laid out as a site map: jump counts, posts grouped by course, categories, columns, info links.
 function renderHtmlSitemap() {
-  const categoryLinks = indexableCategories.map((item) => '<li><a href="../categories/' + esc(item.slug) + '.html">' + esc(item.name) + '</a> — ' + esc(item.description) + '</li>').join("");
-  const postLinks = sortNewest(publishedPosts).map((item) => '<li><a href="../posts/' + esc(item.slug) + '.html">' + esc(item.title) + '</a></li>').join("");
-  const columnLinks = sortNewest(publishedColumns).map((item) => '<li><a href="../columns/' + esc(item.slug) + '.html">' + esc(item.title) + '</a></li>').join("");
-  const body = '<section class="section"><div class="container"><h1>사이트맵</h1><p class="lead">탐구보고서 작성 가이드의 모든 주요 페이지를 한곳에서 확인할 수 있습니다.</p><div class="trust-content"><h2>주요 안내</h2><ul><li><a href="../index.html">홈</a></li><li><a href="../classes/index.html">탐구 클래스</a></li><li><a href="../books/index.html">추천도서</a></li><li><a href="../about/index.html">사이트 소개</a></li><li><a href="../author/index.html">운영자 소개</a></li><li><a href="../contact/index.html">문의하기</a></li></ul><h2>탐구 클래스</h2><ul>' + classes.map((item) => '<li><a href="../classes/' + esc(item.slug) + '.html">' + esc(item.title) + '</a> — ' + esc(item.short) + '</li>').join("") + '</ul><h2>분류별 가이드</h2><ul>' + categoryLinks + '</ul><h2>탐구 글</h2><ul>' + postLinks + '</ul><h2>칼럼</h2><ul>' + columnLinks + '</ul><h2>운영 정책</h2><ul><li><a href="../privacy/index.html">개인정보처리방침</a></li><li><a href="../terms/index.html">이용약관</a></li><li><a href="../disclaimer/index.html">면책고지</a></li></ul></div></div></section>';
+  // Listed by publish date (the date shown), newest first.
+  const byPublished = (list) => list.slice().sort((x, y) => String(y.publishedAt).localeCompare(String(x.publishedAt)));
+  const writing = byPublished(publishedColumns.filter((item) => item.kind !== "issue"));
+  const issues = byPublished(publishedColumns.filter((item) => item.kind === "issue"));
+  const columnList = (title, list) => '<div class="map-col"><h3>' + title + ' <span>' + list.length + '</span></h3><ul class="map-list">' + list.map((item) => '<li><a href="../columns/' + esc(item.slug) + '.html">' + esc(item.title) + '</a><span>' + esc(dotDate(item.publishedAt)) + '</span></li>').join("") + '</ul></div>';
+  const courses = classes.map((course) => '<section class="map-course"><a class="map-course-head" href="../classes/' + esc(course.slug) + '.html"><img src="' + classIcon(course, "../") + '" alt="" width="44" height="44" loading="lazy"><span><strong>' + esc(course.title) + '</strong><small>' + esc(course.level) + ' · ' + course.lessons.length + '개 글</small></span></a>' +
+    '<ol class="map-list">' + course.lessons.map((slug) => '<li><a href="../posts/' + esc(slug) + '.html">' + esc(postBySlug.get(slug).title) + '</a></li>').join("") + '</ol></section>').join("");
+  const jump = [["map-posts", classes.length, "개 코스", publishedPosts.length + "편 탐구 글"], ["map-categories", indexableCategories.length, "개 분류", "분류별 가이드"], ["map-columns", publishedColumns.length, "편", "칼럼·이슈"], ["map-info", 9, "개", "안내·정책"]];
+  const info = [["../index.html", "홈"], ["../classes/index.html", "탐구 클래스"], ["../posts/index.html", "전체 탐구 글"], ["../books/index.html", "추천도서"], ["../about/index.html", "사이트 소개"], ["../author/index.html", "운영자 소개"], ["../contact/index.html", "문의하기"]];
+  const policy = [["../privacy/index.html", "개인정보처리방침"], ["../terms/index.html", "이용약관"], ["../disclaimer/index.html", "면책고지"]];
+  const body = '<section class="section map-page"><div class="container"><h1>사이트맵</h1><p class="lead">탐구보고서 작성 가이드의 모든 주요 페이지를 한곳에서 확인할 수 있습니다.</p>' +
+    '<nav class="map-jump" aria-label="사이트맵 구역">' + jump.map(([id, n, unit, label]) => '<a href="#' + id + '"><strong>' + n + '</strong><span>' + unit + '</span><em>' + label + '</em></a>').join("") + '</nav>' +
+    '<section class="map-section" id="map-posts"><div class="map-head"><h2>탐구 클래스와 탐구 글</h2><p>글 ' + publishedPosts.length + '편을 읽는 순서에 맞춰 코스 ' + classes.length + '개로 묶었습니다.</p></div><div class="map-courses">' + courses + '</div></section>' +
+    '<section class="map-section" id="map-categories"><div class="map-head"><h2>분류별 가이드</h2><p>같은 글도 내용에 따라 둘 이상의 분류에서 찾을 수 있습니다.</p></div><div class="map-categories">' +
+    indexableCategories.map((item) => '<a href="../categories/' + esc(item.slug) + '.html"><strong>' + esc(item.name) + '</strong><span>' + esc(item.description) + '</span></a>').join("") + '</div></section>' +
+    '<section class="map-section" id="map-columns"><div class="map-head"><h2>칼럼</h2><p>작성 칼럼과 입시·교육 이슈 해설, 최신순입니다.</p></div><div class="map-cols">' + columnList("탐구보고서 작성 칼럼", writing) + (issues.length ? columnList("입시·교육 이슈", issues) : '') + '</div></section>' +
+    '<section class="map-section map-info" id="map-info"><div class="map-cols"><div class="map-col"><h2>주요 안내</h2><ul class="map-links">' + info.map(([href, label]) => '<li><a href="' + href + '">' + label + '</a></li>').join("") + '</ul></div>' +
+    '<div class="map-col"><h2>운영 정책</h2><ul class="map-links">' + policy.map(([href, label]) => '<li><a href="' + href + '">' + label + '</a></li>').join("") + '</ul></div></div></section></div></section>';
   return documentHtml({ title: "사이트맵", description: "탐구보고서 작성 가이드의 분류, 글, 칼럼, 운영 정책 페이지 목록입니다.", canonical: SITE_URL + "/sitemap/", prefix: "../", body, ads: false });
 }
 

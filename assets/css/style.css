@@ -2592,3 +2592,53 @@ html.motion-ready .reveal.is-visible { opacity: 1; transform: none; }
 .search-open { font-size: 0.95rem; }
 @media (max-width: 1100px) { .nav > a, .nav-toggle { padding: 8px 11px; font-size: 0.95rem; } }
 @media (max-width: 1100px) { .carousel-btn[data-dir="-1"] { left: -6px; } .carousel-btn[data-dir="1"] { right: -6px; } }
+
+/* ---------- 사이트맵 ---------- */
+.map-page h1 { margin: 0 0 10px; font-size: clamp(2.2rem, 4.6vw, 3.2rem); }
+.map-page .lead { margin: 0 0 26px; }
+.map-jump { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.map-jump a { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 2px 6px; padding: 18px 20px; border-radius: 18px; background: #20395f; color: rgba(255, 255, 255, 0.75); text-decoration: none; transition: background 0.15s ease; }
+.map-jump a:hover { background: #172a47; }
+.map-jump strong { color: #fff; font-family: var(--font-display); font-size: 2rem; line-height: 1; }
+.map-jump span { font-size: 0.9rem; }
+.map-jump em { grid-column: 1 / -1; color: #7fd6b9; font-style: normal; font-weight: 800; font-size: 0.9rem; }
+.map-section { padding-top: 36px; margin-top: 36px; border-top: 2px solid var(--text); scroll-margin-top: 90px; }
+.map-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 20px; }
+.section .map-head h2, .section .map-info h2 { margin: 0; font-size: 1.5rem; }
+.map-head p { margin: 0; color: var(--muted); }
+.map-courses { columns: 2 420px; column-gap: 24px; }
+.map-course { break-inside: avoid; margin: 0 0 20px; padding: 18px 20px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--surface); }
+.map-course-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.map-course-head img { flex: none; width: 44px; height: 44px; }
+.map-course-head span { display: flex; flex-direction: column; }
+.map-course-head strong { font-size: 1.05rem; }
+.map-course-head:hover strong { text-decoration: underline; }
+.map-course-head small { color: var(--muted); font-size: 0.82rem; }
+.map-list { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+ul.map-list { list-style: none; padding-left: 0; }
+.map-list li { line-height: 1.5; font-size: 0.93rem; }
+.map-list li::marker { color: var(--accent); font-weight: 800; }
+.map-list a { color: var(--text); text-decoration: none; }
+.map-list a:hover { color: var(--accent); text-decoration: underline; }
+ul.map-list li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+ul.map-list li span { flex: none; color: var(--muted); font-size: 0.82rem; }
+.map-categories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.map-categories a { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 16px; background: var(--surface); border: 1.5px solid var(--line); color: var(--text); text-decoration: none; transition: border-color 0.15s ease; }
+.map-categories a:hover { border-color: var(--accent); }
+.map-categories span { color: var(--muted); font-size: 0.86rem; line-height: 1.55; }
+.map-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.map-col h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.map-col h3 span { color: var(--accent); }
+.map-info .map-col h2 { margin-bottom: 12px; }
+.map-links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+.map-links a { display: inline-block; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 700; text-decoration: none; }
+.map-links a:hover { border-color: var(--primary); }
+@media (max-width: 900px) {
+  .map-jump { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map-cols { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+@media (max-width: 560px) {
+  .map-categories { grid-template-columns: minmax(0, 1fr); }
+  .map-jump strong { font-size: 1.6rem; }
+}
