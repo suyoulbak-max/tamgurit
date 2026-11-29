@@ -60,7 +60,7 @@ node tools/build-og-images.cjs
 $env:KAKAO_REST_API_KEY="..."; node tools/fetch-books.cjs
 ```
 
-탐구 클래스(`/classes/`)는 `data/classes.js`에서 관리합니다. 코스마다 `lessons`에 글 slug를 읽는 순서대로 적고, 한 글은 한 코스에만 넣습니다. 새 글이 어느 코스에도 없으면 빌드가 경고를 출력하니 알맞은 코스의 `lessons`에 추가하세요. 코스 아이콘은 codex `$imagegen`으로 만든 투명 배경 PNG 원본을 `design/class-icons/`에 두고, 560px webp로 줄여 `assets/images/classes/`에 넣습니다(배포에는 webp만 포함). 글·칼럼·코스 페이지의 공유 버튼은 `assets/js/share.js`가 휴대폰 공유창(카카오톡 등)과 링크 복사를 켜고, 네이버·밴드·페이스북·X는 일반 링크로 동작합니다.
+탐구 클래스(`/classes/`)는 `data/classes.js`에서 관리합니다. 코스마다 `lessons`에 글 slug를 읽는 순서대로 적고, 한 글은 한 코스에만 넣습니다. `lessons`에 없는 새 글은 빌드할 때 `tools/class-auto.cjs` 규칙(대표 분류 → 제목 → 과목·진로 낱말 점수)으로 코스를 골라 그 코스 맨 뒤에 자동으로 붙고, 빌드 로그에 `class auto: 글 -> 코스`로 표시됩니다. 다른 코스나 다른 순서를 원하면 그 글을 원하는 코스의 `lessons`에 직접 적으면 수동 배정이 우선합니다. `node tools/test-class-auto.cjs`는 규칙이 수동 배정과 90% 이상 일치하는지 검사합니다. 코스 아이콘은 codex `$imagegen`으로 만든 투명 배경 PNG 원본을 `design/class-icons/`에 두고, 560px webp로 줄여 `assets/images/classes/`에 넣습니다(배포에는 webp만 포함). 글·칼럼·코스 페이지의 공유 버튼은 `assets/js/share.js`가 휴대폰 공유창(카카오톡 등)과 링크 복사를 켜고, 네이버·밴드·페이스북·X는 일반 링크로 동작합니다.
 
 `data/*.js`를 수정한 뒤 아래 명령을 실행합니다. HTML 원본을 직접 고치면 다음 생성 때 덮어씁니다.
 

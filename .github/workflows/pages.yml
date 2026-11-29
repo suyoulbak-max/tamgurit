@@ -31,6 +31,7 @@ jobs:
       - name: Build and verify static pages
         run: |
           node tools/build-static.cjs
+          node tools/test-class-auto.cjs
           node tools/test-adsense-readiness.cjs
           node tools/test-static-post-layout.cjs
           node tools/test-toc-numbering.cjs

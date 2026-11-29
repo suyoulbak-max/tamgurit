@@ -45,8 +45,18 @@ for (const course of classes) {
     classOfPost.set(slug, course);
   }
 }
-const unclassed = publishedPosts.filter((post) => !classOfPost.has(post.slug)).map((post) => post.slug);
-if (unclassed.length) console.warn("posts not in any class (add them to data/classes.js): " + unclassed.join(", "));
+// Posts not listed in data/classes.js join a course chosen from their category/track/subject/title
+// (tools/class-auto.cjs), after the hand-ordered lessons and oldest first. List a post there to override.
+const { autoClassFor } = require("./class-auto.cjs");
+const unclassed = publishedPosts.filter((post) => !classOfPost.has(post.slug))
+  .sort((a, b) => String(a.publishedAt).localeCompare(String(b.publishedAt)));
+for (const post of unclassed) {
+  const course = classes.find((item) => item.slug === autoClassFor(post));
+  if (!course) throw new Error(`auto class for ${post.slug} points to a missing course`);
+  course.lessons.push(post.slug);
+  classOfPost.set(post.slug, course);
+  console.log(`class auto: ${post.slug} -> ${course.slug}`);
+}
 
 function validateSlugs(items, kind) {
   const seen = new Set();
