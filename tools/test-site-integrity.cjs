@@ -39,7 +39,7 @@ const shareImage = fs.readFileSync(path.join(root, config.shareImage));
 assert.equal(shareImage.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", "share asset must be a PNG");
 assert.equal(shareImage.readUInt32BE(16), config.shareImageWidth, "share width must match the actual image");
 assert.equal(shareImage.readUInt32BE(20), config.shareImageHeight, "share height must match the actual image");
-const directories = ["about", "admin", "author", "categories", "columns", "contact", "disclaimer", "posts", "privacy", "sitemap", "terms"];
+const directories = ["about", "admin", "author", "books", "categories", "columns", "contact", "disclaimer", "posts", "privacy", "sitemap", "terms"];
 const htmlFiles = ["index.html", "404.html", ...directories.flatMap((dir) => fs.readdirSync(path.join(root, dir)).filter((name) => name.endsWith(".html")).map((name) => `${dir}/${name}`))];
 const failures = [];
 let links = 0;
@@ -55,12 +55,15 @@ for (const file of htmlFiles) {
     assert(html.includes('class="brand-tagline">' + config.tagline), `${file}: missing brand description`);
     assert(!html.includes('고교학점제 탐구보고서 작성 가이드'), `${file}: obsolete site name`);
     const ogImages = Array.from(html.matchAll(/<meta property="og:image" content="([^"]+)">/g), (match) => match[1]);
-    assert.deepEqual(ogImages, [shareUrl], `${file}: must expose exactly one crawlable share image`);
-    assert(html.includes(`<meta name="twitter:image" content="${shareUrl}">`), `${file}: missing Twitter share image`);
+    assert.equal(ogImages.length, 1, `${file}: must expose exactly one crawlable share image`);
+    const ogUrl = ogImages[0];
+    assert(ogUrl === shareUrl || ogUrl.startsWith(config.url + "/assets/og/"), `${file}: unexpected share image ${ogUrl}`);
+    const ogPng = fs.readFileSync(path.join(root, new URL(ogUrl).pathname));
+    assert.equal(ogPng.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", `${file}: share image must be a PNG`);
+    assert(html.includes(`<meta name="twitter:image" content="${ogUrl}">`), `${file}: missing Twitter share image`);
     assert(html.includes('<meta name="twitter:card" content="summary_large_image">'), `${file}: missing large-image card`);
-    for (const dimension of ["width", "height"]) {
-      const value = config[dimension === "width" ? "shareImageWidth" : "shareImageHeight"];
-      assert(html.includes(`<meta property="og:image:${dimension}" content="${value}">`), `${file}: incorrect share image ${dimension}`);
+    for (const [dimension, offset] of [["width", 16], ["height", 20]]) {
+      assert(html.includes(`<meta property="og:image:${dimension}" content="${ogPng.readUInt32BE(offset)}">`), `${file}: incorrect share image ${dimension}`);
     }
   }
   for (const match of html.matchAll(/\b(?:href|src)=["']([^"']+)["']/g)) {
