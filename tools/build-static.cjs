@@ -168,7 +168,7 @@ function footer(prefix) {
     '<a href="' + p + 'contact/index.html">문의 양식으로 연락하기</a></div></footer>';
 }
 
-function documentHtml({ title, description, canonical, prefix = "", body, type = "website", schemas = [], naver = false, page = "", slug = "", scripts = false, ads = true, image = null, shareScript = false }) {
+function documentHtml({ title, description, canonical, prefix = "", body, type = "website", schemas = [], naver = false, page = "", slug = "", scripts = false, ads = true, image = null, shareScript = false, robots = "index, follow" }) {
   const fullTitle = title === config.name ? title : title + " | " + config.name;
   const share = image ? { url: SITE_URL + "/" + image, width: OG_WIDTH, height: OG_HEIGHT, alt: title } : { url: SITE_URL + "/" + config.shareImage, width: config.shareImageWidth, height: config.shareImageHeight, alt: config.shareImageAlt };
   return '<!doctype html>\n<html lang="ko">\n<head>\n' +
@@ -177,7 +177,7 @@ function documentHtml({ title, description, canonical, prefix = "", body, type =
     (naver ? '<meta name="naver-site-verification" content="a2a8e01ee3391e4a7bf8fee1fc591c75570d79ee" />\n' : '') +
     '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
     '<title>' + esc(fullTitle) + '</title>\n<meta name="description" content="' + esc(description) + '">\n' +
-    '<link rel="canonical" href="' + canonical + '">\n<meta name="robots" content="index, follow">\n' +
+    '<link rel="canonical" href="' + canonical + '">\n<meta name="robots" content="' + robots + '">\n' +
     '<meta property="og:type" content="' + type + '">\n<meta property="og:title" content="' + esc(fullTitle) + '">\n' +
     '<meta property="og:description" content="' + esc(description) + '">\n<meta property="og:url" content="' + canonical + '">\n' +
     '<meta property="og:site_name" content="' + esc(config.name) + '">\n<meta property="og:locale" content="ko_KR">\n' +
@@ -360,6 +360,11 @@ function courseAside(post) {
     }).join("") + '</ol></section>';
 }
 
+// Gives body h2s their TOC ids (body text stays byte-identical) and highlights the section being read.
+const TOC_SCRIPT = '<script>(function () { var n = 0; document.querySelectorAll(".post-content h2").forEach(function (h) { if (!h.id) h.id = "toc-" + (++n); }); var links = [].slice.call(document.querySelectorAll(".toc-links a")); if (!links.length || !("IntersectionObserver" in window)) return; var byId = {}; links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });' +
+  'var io = new IntersectionObserver(function (entries) { entries.forEach(function (e) { if (!e.isIntersecting) return; links.forEach(function (a) { a.removeAttribute("aria-current"); }); var a = byId[e.target.id]; if (a) a.setAttribute("aria-current", "location"); }); }, { rootMargin: "-90px 0px -70% 0px" });' +
+  'Object.keys(byId).forEach(function (id) { var h = document.getElementById(id); if (h) io.observe(h); }); })();</script>';
+
 function renderPost(post) {
   const canonical = SITE_URL + "/posts/" + post.slug + ".html";
   const related = (post.relatedPostSlugs || []).map((slug) => postBySlug.get(slug)).filter(Boolean);
@@ -385,10 +390,7 @@ function renderPost(post) {
     '<section class="author-box"><h2>글 작성자</h2><strong>' + esc(author) + '</strong><p>' + esc(config.ownerBio) + '</p></section></div>' +
     '<aside class="aside"><div class="aside-sticky"><section class="article-brief toc-box"><h2>목차</h2><ol class="toc-links">' + tocItems + '</ol></section>' + courseAside(post) +
     classAside("../") + '</div></aside></article>' +
-    // Highlights the TOC entry of the section being read.
-    '<script>(function () { var n = 0; document.querySelectorAll(".post-content h2").forEach(function (h) { if (!h.id) h.id = "toc-" + (++n); }); var links = [].slice.call(document.querySelectorAll(".toc-links a")); if (!links.length || !("IntersectionObserver" in window)) return; var byId = {}; links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });' +
-    'var io = new IntersectionObserver(function (entries) { entries.forEach(function (e) { if (!e.isIntersecting) return; links.forEach(function (a) { a.removeAttribute("aria-current"); }); var a = byId[e.target.id]; if (a) a.setAttribute("aria-current", "location"); }); }, { rootMargin: "-90px 0px -70% 0px" });' +
-    'Object.keys(byId).forEach(function (id) { var h = document.getElementById(id); if (h) io.observe(h); }); })();</script>';
+    TOC_SCRIPT;
   return documentHtml({ title: post.title, description: post.summary, canonical, prefix: "../", body: article, type: "article", image: ogImage("posts", post.slug), schemas: [articleSchema(post, canonical, "Article", ogImage("posts", post.slug)), breadcrumbSchema([{ name: "홈", url: SITE_URL + "/" }, { name: "탐구 글", url: SITE_URL + "/posts/" }, { name: post.title, url: canonical }]), ...(post.fullArticle ? [] : [faqSchema(postFaq(post))])], page: "post-detail", slug: post.slug, scripts: true, ads: post.ads !== false, shareScript: true });
 }
 
@@ -531,15 +533,27 @@ function renderBooks() {
 function renderColumn(column) {
   const canonical = SITE_URL + "/columns/" + column.slug + ".html";
   const related = (column.relatedPostSlugs || []).map((slug) => postBySlug.get(slug)).filter(Boolean);
-  const body = '<article class="article-layout"><div class="article-body"><header class="article-header column-header"><span class="tag accent">칼럼</span><h1>' + esc(column.title) + '</h1>' +
-    '<p class="article-subtitle">' + esc(column.subtitle || column.summary) + '</p><div class="meta byline"><span>' + esc(column.authorName || config.ownerName) + '</span><span>발행 ' + esc(column.publishedAt) + '</span><span>수정 ' + esc(cleanDate(column)) + '</span></div></header>' +
-    (column.content || "") + (Array.isArray(column.tags) ? '<div class="article-tags">' + column.tags.map((tag) => '<span class="tag">' + esc(tag) + '</span>').join("") + '</div>' : '') +
-    shareBar(canonical, column.title + " | " + config.name) + '<div class="notice-box"><strong>칼럼 안내</strong><p>이 칼럼은 운영자의 관점과 일반 교육 정보를 담고 있으며 특정 대학 합격이나 평가 결과를 보장하지 않습니다.</p></div>' +
-    '<section class="author-box"><h2>글 작성자</h2><strong>' + esc(column.authorName || config.ownerName) + '</strong><p>' + esc(config.ownerBio) + '</p></section>' +
-    (related.length ? '<h2>함께 볼 글</h2><div class="grid two">' + related.map((item) => postCard(item, "../")).join("") + '</div>' : '') +
-    '<p class="back-link"><a href="index.html">← 칼럼 목록으로 돌아가기</a></p></div><aside class="aside"><div class="panel"><h3>태그</h3><p>' + esc((column.tags || []).join(", ")) + '</p></div>' +
-    '<div class="panel"><h3>안내</h3><p>공식 교육·입시 정보는 학교, 교육청, 대학 입학처 자료를 함께 확인하세요.</p></div></aside></article>';
-  return documentHtml({ title: column.title, description: column.summary, canonical, prefix: "../", body, type: "article", image: ogImage("columns", column.slug), schemas: [articleSchema(column, canonical, "BlogPosting", ogImage("columns", column.slug)), breadcrumbSchema([{ name: "홈", url: SITE_URL + "/" }, { name: "칼럼", url: SITE_URL + "/columns/" }, { name: column.title, url: canonical }])], page: "column-detail", slug: column.slug, scripts: true, ads: column.ads !== false, shareScript: true });
+  const author = column.authorName || config.ownerName;
+  const issue = column.kind === "issue";
+  const { html: bodyHtml, toc } = withHeadingIds(column.content || "");
+  const minutes = Math.max(1, Math.round(bodyHtml.replace(/<[^>]+>/g, "").replace(/\s+/g, "").length / 500));
+  const tags = (column.tags || []).filter(Boolean).slice(0, 6);
+  const shareTitle = column.title + " | " + config.name;
+  const article = '<article class="article-layout"><div class="article-body"><header class="article-header">' +
+    '<nav class="crumbs" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="index.html">칼럼·이슈</a><span aria-hidden="true">/</span><a class="crumb-current" href="index.html#' + (issue ? "issues" : "writing") + '">' + (issue ? "입시·교육 이슈" : "작성 칼럼") + '</a></nav>' +
+    '<h1>' + esc(column.title) + '</h1><p class="article-subtitle">' + esc(column.subtitle || column.summary) + '</p>' +
+    '<div class="byline-row"><img class="byline-avatar" src="../assets/icons/plus-literacy.svg?v=20261016" width="44" height="44" alt=""><div><a class="byline-name" href="../author/index.html">' + esc(author) + '</a>' +
+    '<p class="byline-dates"><span>게시 ' + esc(dotDate(column.publishedAt)) + '</span><span>수정 ' + esc(dotDate(cleanDate(column))) + '</span><span>약 ' + minutes + '분</span></p></div></div>' +
+    (tags.length ? '<p class="hash-tags">' + tags.map((tag) => '<span>#' + esc(String(tag).replace(/^#/, "")) + '</span>').join("") + '</p>' : '') +
+    shareBar(canonical, shareTitle) + '</header>' +
+    '<div class="post-content">' + bodyHtml + '</div>' + shareBar(canonical, shareTitle, "이 글이 도움이 됐다면 공유해 주세요") +
+    (related.length ? '<h2>함께 볼 탐구 글</h2><div class="grid two">' + related.map((item) => postCard(item, "../")).join("") + '</div>' : '') +
+    '<div class="notice-box"><strong>칼럼 안내</strong><p>이 칼럼은 운영자의 관점과 일반 교육 정보를 담고 있으며 특정 대학 합격이나 평가 결과를 보장하지 않습니다.</p></div>' +
+    '<section class="author-box"><h2>글 작성자</h2><strong>' + esc(author) + '</strong><p>' + esc(config.ownerBio) + '</p></section>' +
+    '<p class="back-link"><a href="index.html">← 칼럼 목록으로 돌아가기</a></p></div>' +
+    '<aside class="aside"><div class="aside-sticky">' + (toc.length >= 2 ? '<section class="article-brief toc-box"><h2>목차</h2><ol class="toc-links">' + toc.map((item) => '<li><a href="#' + esc(item.id) + '">' + esc(item.text) + '</a></li>').join("") + '</ol></section>' : '') +
+    classAside("../") + '</div></aside></article>' + TOC_SCRIPT;
+  return documentHtml({ title: column.title, description: column.summary, canonical, prefix: "../", body: article, type: "article", image: ogImage("columns", column.slug), schemas: [articleSchema(column, canonical, "BlogPosting", ogImage("columns", column.slug)), breadcrumbSchema([{ name: "홈", url: SITE_URL + "/" }, { name: "칼럼", url: SITE_URL + "/columns/" }, { name: column.title, url: canonical }])], page: "column-detail", slug: column.slug, scripts: true, ads: column.ads !== false, shareScript: true });
 }
 
 // Landing (structure after riroschool.kr): banner hero, menu cards, topic marquee, card carousels, two-column lists.
@@ -615,19 +629,37 @@ function renderPostIndex() {
   return documentHtml({ title: "탐구보고서 작성 가이드 전체 글", description: "고교학점제 탐구보고서, 세특, 서류기반면접 준비 글 전체 목록입니다.", canonical: SITE_URL + "/posts/", prefix: "../", body, page: "posts", scripts: true });
 }
 
+// Category index: one card per category with its icon, post count, three newest posts and a link to all.
+const CATEGORY_ICONS = { "grade-guide": "first-research-report", "subject-guide": "science-math-inquiry", "track-guide": "engineering-ai-data-inquiry", "topic-examples": "reading-inquiry", "student-record": "student-record-connection", "interview": "record-based-interview", "credit-system": "credit-system-course-selection" };
+const CATEGORY_ORDER = ["grade-guide", "subject-guide", "track-guide", "topic-examples", "student-record", "interview", "credit-system"];
 function renderCategoryIndex() {
-  const cards = indexableCategories.map((category) => {
-    const count = publishedPosts.filter((post) => inCategory(post, category.slug)).length;
-    return '<article class="card"><span class="tag">' + esc(category.group) + '</span><h3><a href="' + esc(category.slug) + '.html">' + esc(category.name) + '</a></h3><p>' + esc(category.description) + '</p><div class="card-footer"><span>' + count + '개 글</span><a class="button" href="' + esc(category.slug) + '.html">보기</a></div></article>';
-  }).join("");
-  const body = '<section class="section"><div class="container"><h1>분류별 탐구보고서 가이드</h1><p class="lead">학년, 과목, 진로·계열, 주제 예시, 세특, 면접 등 지금 필요한 기준을 골라 관련 글을 확인하세요. 같은 글도 내용의 성격에 따라 둘 이상의 분류에서 찾을 수 있습니다.</p><div class="grid">' + cards + '</div></div></section>';
+  const ordered = indexableCategories.slice().sort((x, y) => (CATEGORY_ORDER.indexOf(x.slug) + 99) % 99 - (CATEGORY_ORDER.indexOf(y.slug) + 99) % 99);
+  const cards = '<div class="cat-grid">' + ordered.map((category) => {
+    const list = sortNewest(publishedPosts.filter((post) => inCategory(post, category.slug)));
+    const iconCourse = classBySlug.get(CATEGORY_ICONS[category.slug]);
+    return '<article class="cat-card"><div class="cat-card-head">' + (iconCourse ? '<img src="' + classIcon(iconCourse, "../") + '" alt="" width="64" height="64" loading="lazy">' : '') +
+      '<div><h2><a href="' + esc(category.slug) + '.html">' + esc(category.name) + '</a></h2><p class="cat-count">' + list.length + '개 글</p></div></div><p class="cat-desc">' + esc(category.description) + '</p>' +
+      '<ul class="cat-latest">' + list.slice(0, 3).map((post) => '<li><a href="../posts/' + esc(post.slug) + '.html">' + esc(post.title) + '</a></li>').join("") + '</ul>' +
+      '<a class="cat-all" href="' + esc(category.slug) + '.html">' + list.length + '편 모두 보기</a></article>';
+  }).join("") + '</div>';
+  const body = '<section class="section"><div class="container"><h1>분류별 탐구보고서 가이드</h1><p class="lead">학년, 과목, 진로·계열, 주제 예시, 세특, 면접 등 지금 필요한 기준을 골라 관련 글을 확인하세요. 같은 글도 내용의 성격에 따라 둘 이상의 분류에서 찾을 수 있습니다.</p>' + cards + '</div></section>';
   return documentHtml({ title: "분류별 탐구보고서 가이드", description: "고교학점제 탐구 글을 학년, 과목, 진로·계열, 세특, 면접 기준으로 정리했습니다.", canonical: SITE_URL + "/categories/", prefix: "../", body, page: "categories", scripts: true });
 }
 
 function renderCategory(category) {
   const matching = sortNewest(publishedPosts.filter((post) => inCategory(post, category.slug)));
-  const body = '<section class="section"><div class="container"><p><a class="button" href="index.html">분류 전체</a></p><h1>' + esc(category.name) + '</h1><p class="lead">' + esc(category.description) + '</p>' +
-    '<p>각 글은 탐구 주제만 제시하지 않고 교과 개념, 자료 조사, 한계 분석, 세특 연결, 서류기반면접 질문을 함께 다룹니다. 학생의 실제 수업 경험과 학교 안내에 맞게 조정해 활용하세요.</p>' + pagedGrid("category", matching.map((item) => postRow(item, "../")), "post-rows") + '</div></section>' + PAGER_SCRIPT;
+  const iconCourse = classBySlug.get(CATEGORY_ICONS[category.slug]);
+  const ordered = indexableCategories.slice().sort((x, y) => (CATEGORY_ORDER.indexOf(x.slug) + 99) % 99 - (CATEGORY_ORDER.indexOf(y.slug) + 99) % 99);
+  const body = '<section class="section compact list-hero cat-hero"><div class="container"><nav class="crumbs" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="index.html">분류별 가이드</a></nav>' +
+    '<div class="cat-hero-head">' + (iconCourse ? '<img src="' + classIcon(iconCourse, "../") + '" alt="" width="88" height="88">' : '') + '<div><h1>' + esc(category.name) + '</h1><p class="cat-count">' + matching.length + '개 글</p></div></div>' +
+    '<p class="lead">' + esc(category.description) + '</p>' + '<p class="cat-hero-note">각 글은 탐구 주제만 제시하지 않고 교과 개념, 자료 조사, 한계 분석, 세특 연결, 서류기반면접 질문을 함께 다룹니다. 학생의 실제 수업 경험과 학교 안내에 맞게 조정해 활용하세요.</p>' +
+    '<nav class="chip-row cat-tabs" aria-label="다른 분류">' + ordered.map((item) => '<a href="' + esc(item.slug) + '.html"' + (item.slug === category.slug ? ' aria-current="page"' : '') + '>' + esc(item.name) + '</a>').join("") + '</nav>' +
+    '<label class="search-box search-box--wide"><span class="sr-only">이 분류에서 검색</span><input type="search" id="cat-search" placeholder="이 분류에서 찾기 (예: 서론, 실험, 면접)" autocomplete="off"></label></div></section>' +
+    '<section class="section list-section"><div class="container list-layout"><div class="list-main"><p class="list-count"><strong id="cat-count">' + matching.length + '</strong>편</p>' +
+    pagedGrid("category", matching.map((item) => postRow(item, "../")), "post-rows", true) + '<p class="list-empty" hidden>찾는 글이 없습니다. 다른 낱말로 검색하거나 다른 분류를 골라 보세요.</p></div>' +
+    '<aside class="list-aside">' + classAside("../") + '</aside></div></section>' + PAGER_SCRIPT +
+    '<script>(function () { var list = document.getElementById("category-list"), input = document.getElementById("cat-search"), count = document.getElementById("cat-count"), empty = document.querySelector(".list-empty"); if (!list || !input) return;' +
+    'input.addEventListener("input", function () { var terms = input.value.trim().toLowerCase().split(/\\s+/).filter(Boolean), n = 0; [].forEach.call(list.children, function (row) { var text = row.getAttribute("data-search"); var ok = terms.every(function (t) { return text.indexOf(t) >= 0; }); if (ok) { row.removeAttribute("data-out"); n++; } else row.setAttribute("data-out", ""); }); count.textContent = n; empty.hidden = n > 0; list.dispatchEvent(new Event("pager:refresh")); }); })();</script>';
   return documentHtml({ title: category.name, description: category.description, canonical: SITE_URL + "/categories/" + category.slug + ".html", prefix: "../", body, page: "categories", slug: category.slug, scripts: true });
 }
 
@@ -738,6 +770,15 @@ function renderTrustPage(key, page) {
   return documentHtml({ title: page.title, description: page.description, canonical: SITE_URL + "/" + key + "/", prefix: "../", body, page: key, ads: false });
 }
 
+// 404: GitHub Pages serves it at any missing path, so every link is root-relative ("/").
+function renderNotFound() {
+  const starts = [["/classes/index.html", "탐구 클래스", "목적별 코스로 순서대로 읽기"], ["/posts/index.html", "전체 탐구 글", publishedPosts.length + "편 검색하고 분류로 걸러 보기"], ["/categories/index.html", "분류별 가이드", "학년·과목·계열·세특·면접 기준"], ["/columns/index.html", "칼럼·이슈", "작성 관점과 입시·교육 해설"]];
+  const body = '<section class="section nf-page"><div class="container nf-inner"><img src="/assets/images/classes/first-research-report.webp" alt="" width="160" height="160"><p class="nf-code">404</p><h1>찾는 페이지가 없습니다</h1>' +
+    '<p class="lead">주소가 바뀌었거나 삭제된 페이지일 수 있습니다. 검색하거나 아래에서 다시 시작해 보세요.</p><p class="nf-search"><button type="button" class="pill-button primary" onclick="var b=document.querySelector(\'.search-open\'); if (b) b.click();">사이트 검색하기</button><a class="pill-button" href="/index.html">홈으로</a></p>' +
+    '<div class="nf-links">' + starts.map(([href, title, text]) => '<a href="' + href + '"><strong>' + title + '</strong><span>' + text + '</span></a>').join("") + '</div></div></section>';
+  return documentHtml({ title: "페이지를 찾을 수 없습니다", description: "요청한 페이지를 찾을 수 없습니다.", canonical: SITE_URL + "/404.html", prefix: "/", body, page: "not-found", ads: false, robots: "noindex, nofollow" });
+}
+
 // HTML sitemap laid out as a site map: jump counts, posts grouped by course, categories, columns, info links.
 function renderHtmlSitemap() {
   // Listed by publish date (the date shown), newest first.
@@ -789,6 +830,7 @@ write("books/index.html", renderBooks());
 write("classes/index.html", renderClassIndex());
 for (const course of classes) write("classes/" + course.slug + ".html", renderClass(course));
 write("sitemap/index.html", renderHtmlSitemap());
+write("404.html", renderNotFound());
 write("sitemap.xml", sitemapXml());
 
 console.log("static posts: " + publishedPosts.length);

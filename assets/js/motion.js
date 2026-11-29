@@ -64,7 +64,7 @@
   top.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   top.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); });
   document.body.appendChild(top);
-  var article = document.body.getAttribute("data-page") === "post-detail" ? document.querySelector(".article-body") : null;
+  var article = /^(post|column)-detail$/.test(document.body.getAttribute("data-page") || "") ? document.querySelector(".article-body") : null;
   var bar = null;
   if (article) {
     bar = document.createElement("div");
