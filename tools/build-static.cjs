@@ -8,7 +8,7 @@ const crypto = require("crypto");
 
 const ROOT = path.resolve(__dirname, "..");
 const SITE_URL = "https://plus-literacy.co.kr";
-const ADSENSE = "ca-pub-8108040193754389";
+const ADSENSE = "ca-pub-2341876558710612";
 const appHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "assets/js/app.js"))).digest("hex").slice(0, 10);
 const postsHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "data/posts.js"))).digest("hex").slice(0, 10);
 const BUILD_VERSION = `20260922-adsense-content-${appHash}`;
