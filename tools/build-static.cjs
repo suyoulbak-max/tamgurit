@@ -468,19 +468,26 @@ function renderBooks() {
     .sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)));
   const filters = Object.keys(BOOK_FILTERS).filter((slug) => bookPosts.some((post) => inCategory(post, slug)));
   const list = { "@context": "https://schema.org", "@type": "ItemList", name: "글과 함께 고른 추천도서", itemListElement: books.map((book, index) => ({ "@type": "ListItem", position: index + 1, item: Object.assign({ "@type": "Book", name: book.title, author: book.author, publisher: book.publisher, url: SITE_URL + "/posts/" + book.postSlug + ".html" }, bookMeta[book.title] ? { isbn: bookMeta[book.title].isbn } : {}) })) };
+  // Each reading post is one shelf: the post on the left, its books standing cover-out on a shelf ledge.
+  const shelfBook = (book) => {
+    const meta = bookMeta[book.title] || {};
+    return '<li class="shelf-book">' + (meta.image ? '<img class="shelf-cover" src="' + esc(meta.image) + '" alt="《' + esc(book.title) + '》 표지" width="120" height="174" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '<span class="shelf-cover shelf-cover--blank" aria-hidden="true">' + esc(book.title) + '</span>') +
+      '<p class="shelf-label">' + esc(book.label) + '</p><h3>《' + esc(book.title) + '》</h3><p class="shelf-by">' + esc(book.author) + ' · ' + esc(book.publisher) + '</p>' +
+      (meta.link ? '<a class="shelf-link" href="' + esc(meta.link) + '" rel="noopener" target="_blank">책 정보</a>' : '') + '</li>';
+  };
   const groups = bookPosts.map((post) => {
     const picked = books.filter((book) => book.postSlug === post.slug);
-    return '<section class="book-group" data-categories="' + esc(filters.filter((slug) => inCategory(post, slug)).join(" ")) + '">' +
-      '<p class="book-group-meta">이 글에서 고른 책 ' + picked.length + '권 · ' + esc(String(post.publishedAt).replace(/-/g, ".")) + '</p>' +
+    return '<section class="shelf-group" data-categories="' + esc(filters.filter((slug) => inCategory(post, slug)).join(" ")) + '"><div class="shelf-info">' +
+      '<p class="shelf-meta">이 글에서 고른 책 ' + picked.length + '권 · ' + esc(dotDate(post.publishedAt)) + '</p>' +
       '<h2><a href="../posts/' + esc(post.slug) + '.html">' + esc(post.title) + '</a></h2><p>' + esc(post.summary) + '</p>' +
-      '<a class="book-more" href="../posts/' + esc(post.slug) + '.html">고르는 기준과 쓰는 법 읽기 →</a>' +
-      '<div class="book-grid">' + picked.map(bookCard).join("") + '</div></section>';
+      '<a class="shelf-more" href="../posts/' + esc(post.slug) + '.html">고르는 기준과 쓰는 법 읽기</a></div><ol class="shelf">' + picked.map(shelfBook).join("") + '</ol></section>';
   }).join("");
-  const body = '<section class="section compact"><div class="container"><h1>추천도서</h1><p class="lead">책 제목만 나열하지 않습니다. 책마다 왜 읽는지, 어느 부분에서 어떤 질문을 찾고 어떻게 기록하는지 설명한 글과 함께 묶었습니다. 같은 제목도 판본마다 역자·쪽수가 다르니, 실제로 읽은 판의 서지와 장·쪽을 기록하세요.</p>' +
-    '<div class="book-filter" role="group" aria-label="분류로 걸러 보기"><button type="button" data-filter="all" aria-pressed="true">전체</button>' +
+  const body = '<section class="section books-page"><div class="container"><div class="books-head"><div><h1>추천도서</h1><p class="lead">책 제목만 나열하지 않습니다. 책마다 왜 읽는지, 어느 부분에서 어떤 질문을 찾고 어떻게 기록하는지 설명한 글과 함께 묶었습니다. 같은 제목도 판본마다 역자·쪽수가 다르니, 실제로 읽은 판의 서지와 장·쪽을 기록하세요.</p></div>' +
+    '<p class="books-count"><span><strong>' + bookPosts.length + '</strong>편의 독서 글</span><span><strong>' + books.length + '</strong>권의 책</span></p></div>' +
+    '<div class="chip-row book-chips" role="group" aria-label="분류로 걸러 보기"><button type="button" data-filter="all" aria-pressed="true">전체</button>' +
     filters.map((slug) => '<button type="button" data-filter="' + slug + '" aria-pressed="false">' + esc(BOOK_FILTERS[slug]) + '</button>').join("") + '</div>' +
-    groups + '</div></section>' +
-    '<script>document.querySelectorAll(".book-filter button").forEach(function (button) { button.addEventListener("click", function () { var value = button.dataset.filter; document.querySelectorAll(".book-filter button").forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); }); document.querySelectorAll(".book-group").forEach(function (group) { group.hidden = value !== "all" && group.dataset.categories.split(" ").indexOf(value) < 0; }); }); });</script>';
+    groups + '<p class="books-note">표지와 책 정보는 카카오 책 검색에서 가져왔습니다. 판본과 쪽수는 직접 읽은 책을 기준으로 확인하세요.</p></div></section>' +
+    '<script>document.querySelectorAll(".book-chips button").forEach(function (button) { button.addEventListener("click", function () { var value = button.dataset.filter; document.querySelectorAll(".book-chips button").forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); }); document.querySelectorAll(".shelf-group").forEach(function (group) { group.hidden = value !== "all" && group.dataset.categories.split(" ").indexOf(value) < 0; }); }); });</script>';
   return documentHtml({ title: "추천도서", description: "생명과학·연구자 진로·패션디자인·수학 독서 글에서 고른 고등학생 추천도서입니다. 글마다 책을 고른 기준과 탐구 질문, 감상문·보고서 쓰는 법을 함께 안내합니다.", canonical: SITE_URL + "/books/", prefix: "../", body, page: "books", schemas: [list] });
 }
 
