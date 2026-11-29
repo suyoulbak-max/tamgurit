@@ -624,8 +624,73 @@ const trustPages = {
   disclaimer: { title: "면책고지", description: "교육 정보의 적용 범위와 공식 자료 확인 원칙을 안내합니다.", html: '<p class="doc-updated">최종 업데이트: 2026-09-14</p><h2>1. 정보 제공 목적</h2><p>콘텐츠는 고등학생과 학부모가 고교학점제, 탐구보고서, 세특, 서류기반면접을 이해하도록 돕기 위한 일반 교육 정보입니다.</p><h2>2. 보장하지 않는 사항</h2><p>특정 대학 합격, 학생부 평가 결과, 면접 점수, 교과 선택의 유불리, 탐구보고서 평가 결과를 보장하지 않습니다.</p><h2>3. 개별 상황의 차이</h2><p>학교별 교육과정 편성, 담당교사의 평가 기준, 학생의 진로 희망, 대학별 전형 방식에 따라 적용 결과가 달라질 수 있습니다.</p><h2>4. 공식 자료 확인</h2><p>입시 제도와 학교 운영 방식은 변경될 수 있습니다. 최종 판단 전 학교 공지, 교육청 자료, 대학 입학처의 최신 공식 안내를 확인해야 합니다.</p><h2>5. 외부 자료와 이용자 판단</h2><p>외부 자료를 언급하더라도 해당 사이트의 정확성과 최신성을 보장하지 않습니다. 실제 보고서 작성과 면접 준비는 학생 본인의 학습 과정과 학교 안내에 맞게 조정해야 합니다.</p>' }
 };
 
+// The contact page puts a "before you send" guide next to the form instead of the plain document layout.
+const CONTACT_GUIDE = '<aside class="contact-guide" aria-label="보내기 전에 확인할 내용"><img src="../assets/images/classes/record-based-interview.webp" alt="" width="96" height="96" loading="lazy"><h2>보내기 전에</h2>' +
+  '<section><h3>빨리 확인할 수 있는 문의</h3><ul><li>관련 글의 제목이나 주소</li><li>고쳐야 할 문장과 이유</li><li>근거가 되는 공식 자료의 위치</li></ul></section>' +
+  '<section><h3>제공하지 않는 것</h3><ul><li>개별 합격 가능성 예측</li><li>학생부 문장 작성 대행</li><li>파일 첨부와 보고서 첨삭</li></ul></section>' +
+  '<section><h3>답변 받는 방법</h3><p>답변은 문의 내용에 따라 입력하신 이메일로 안내합니다. 메일 수신 환경에 따라 스팸함도 확인해 주세요.</p></section></aside>';
+
+// About page: the four original paragraphs, each given the form its content describes
+// (a flow, three readers, a does/doesn't contrast, a four-step reading order).
+function aboutBody(page) {
+  const icon = (slug) => classIcon(classBySlug.get(slug), "../");
+  const flow = ["과목 선택", "수업 활동", "탐구보고서", "세특 기록", "서류기반면접"];
+  const readers = [
+    ["first-research-report", "고등학생", "탐구 주제를 정하기 막막할 때", "first-research-report", "탐구보고서 처음 쓰기"],
+    ["credit-system-course-selection", "학부모", "자녀의 과목 선택과 탐구 활동을 이해하고 싶을 때", "credit-system-course-selection", "고교학점제와 과목 선택"],
+    ["record-based-interview", "세특·면접을 준비하는 학생", "보고서 내용을 세특과 면접 질문으로 연결할 때", "record-based-interview", "학생부 기반 면접 대비"]
+  ];
+  const criteria = ["학년", "과목", "진로·계열", "탐구 질문", "자료 조사", "한계와 보완", "세특 포인트", "면접 꼬리질문"];
+  const steps = [["학년별 글", "현재 단계의 깊이 확인", "../categories/grade-guide.html"], ["과목별 글", "수업 개념과 연결한 질문 찾기", "../categories/subject-guide.html"], ["진로·계열별 글", "방향 좁히기", "../categories/track-guide.html"], ["면접 대비 글과 칼럼", "탐구를 말로 설명하는 연습", "../categories/interview.html"]];
+  return '<section class="section about-hero"><div class="container about-hero-grid"><div><h1>' + esc(page.title) + '</h1><p class="lead">' + esc(page.description) + '</p>' +
+    '<h2>이 사이트가 하는 일</h2><p>고교학점제에서는 과목 선택, 수업 활동, 탐구보고서, 세특 기록, 서류기반면접이 따로 움직이지 않습니다. 이 사이트는 학생이 한 번의 탐구를 보고서에서 끝내지 않고 학생부 기록과 면접 답변까지 설명할 수 있도록 흐름을 정리합니다.</p></div>' +
+    '<ol class="about-flow" aria-label="하나로 이어지는 준비 흐름">' + flow.map((item) => '<li>' + item + '</li>').join("") + '</ol></div></section>' +
+    '<section class="section about-readers"><div class="container"><h2>누구에게 도움이 되나요?</h2><p class="about-lead">탐구 주제를 정하기 막막한 고등학생, 자녀의 과목 선택과 탐구 활동을 이해하려는 학부모, 보고서 내용을 세특과 면접 질문으로 연결하려는 학생을 위해 구성했습니다.</p><div class="about-reader-grid">' +
+    readers.map(([iconSlug, who, when, classSlug, classTitle]) => '<a class="about-reader" href="../classes/' + classSlug + '.html"><img src="' + icon(iconSlug) + '" alt="" width="72" height="72" loading="lazy"><strong>' + who + '</strong><span>' + when + '</span><em>' + classTitle + ' 코스</em></a>').join("") + '</div></div></section>' +
+    '<section class="section about-criteria"><div class="container"><h2>콘텐츠 작성 기준</h2><p class="about-lead">특정 대학 합격이나 학생부 평가 결과를 보장하지 않습니다. 학년, 과목, 진로·계열, 탐구 질문, 자료 조사, 한계와 보완, 세특 포인트, 면접 꼬리질문을 현실적인 교육 정보 기준으로 연결합니다.</p>' +
+    '<div class="about-contrast"><div class="about-not"><h3>보장하지 않는 것</h3><ul><li>특정 대학 합격</li><li>학생부 평가 결과</li></ul></div><div class="about-yes"><h3>연결하는 기준</h3><ul class="about-chips">' + criteria.map((item) => '<li>' + item + '</li>').join("") + '</ul></div></div></div></section>' +
+    '<section class="section about-order"><div class="container"><h2>활용 순서</h2><p class="about-lead">학년별 글에서 현재 단계의 깊이를 확인하고, 과목별 글에서 수업 개념과 연결한 질문을 찾으세요. 진로·계열별 글로 방향을 좁힌 뒤 면접 대비 글과 칼럼으로 자신의 탐구를 말로 설명하는 연습을 이어가면 좋습니다.</p>' +
+    '<ol class="about-steps">' + steps.map(([title, what, href], index) => '<li><a href="' + href + '"><span class="about-step-no" aria-hidden="true">' + (index + 1) + '</span><strong>' + title + '</strong><span>' + what + '</span></a></li>').join("") + '</ol>' +
+    '<div class="about-next"><a class="pill-button primary" href="../classes/index.html">탐구 클래스 둘러보기</a><a class="pill-button" href="../author/index.html">운영자 소개</a></div></div></section>';
+}
+
+// The six 정보 pages share one tab bar so readers can move between them directly.
+const INFO_PAGES = [["about", "소개"], ["author", "운영자"], ["contact", "문의하기"], ["privacy", "개인정보처리방침"], ["terms", "이용약관"], ["disclaimer", "면책고지"]];
+function infoTabs(current) {
+  return '<nav class="info-tabs" aria-label="사이트 정보"><div class="container">' + INFO_PAGES.map(([key, label]) => '<a href="../' + key + '/index.html"' + (key === current ? ' aria-current="page"' : '') + '>' + label + '</a>').join("") + '</div></nav>';
+}
+
+// 운영자 소개: the original five paragraphs as a profile card, two principle blocks, a quote and a limits note.
+function authorBody(page) {
+  const team = config.ownerName;
+  return '<section class="section author-page"><div class="container"><div class="author-hero-card"><img src="../assets/icons/plus-literacy.svg?v=20261016" alt="" width="112" height="112"><div><p class="author-kicker">' + esc(page.title) + '</p><h1>' + esc(team) + '</h1>' +
+    '<p>' + esc(team) + '은 고교학점제 환경에서 학생의 과목 선택, 탐구보고서 작성, 세특 기록, 서류기반면접 준비가 어떻게 연결되는지 학생과 학부모 눈높이로 정리합니다. 좋은 제목을 나열하기보다 학생이 자신의 탐구 과정을 이해하고 직접 설명하도록 구조화된 안내를 만드는 데 초점을 둡니다.</p>' +
+    '<p class="author-facts"><span>탐구 글 ' + publishedPosts.length + '편</span><span>칼럼·이슈 ' + publishedColumns.length + '편</span><span>탐구 클래스 ' + classes.length + '개</span></p></div></div>' +
+    '<div class="author-grid"><section class="author-block"><h2>전문성의 기준</h2><p>탐구보고서는 학년, 과목, 진로·계열, 수업 개념, 자료 조사 수준에 따라 방향이 달라집니다. 이 요소를 분리하지 않고 주제 선정부터 세특 포인트와 면접 꼬리질문까지 이어지는 흐름으로 검토합니다.</p></section>' +
+    '<section class="author-block"><h2>콘텐츠 검토 관점</h2><p>합격을 보장하거나 성과를 과장하는 표현, 학생이 실제로 설명하기 어려운 문장을 피합니다. 대신 주제 선택 이유, 탐구 과정, 근거 자료, 한계와 보완점, 후속 질문처럼 학생이 직접 답할 수 있는 요소를 중심으로 안내합니다.</p>' +
+    '<div class="author-avoid"><div><h3>피하는 것</h3>합격 보장, 성과 과장, 설명하기 어려운 문장</div><div><h3>중심에 두는 것</h3>선택 이유, 탐구 과정, 근거 자료, 한계와 보완, 후속 질문</div></div></section>' +
+    '<section class="author-block author-quote"><h2>운영 철학</h2><blockquote>좋은 탐구는 멋진 제목보다 좋은 질문에서 시작합니다.</blockquote><p>이 사이트는 보고서를 대신 써주는 곳이 아닙니다. 좋은 탐구는 멋진 제목보다 좋은 질문에서 시작하고, 좋은 기록은 면접에서 자신의 말로 다시 설명할 수 있을 때 힘을 갖는다고 봅니다.</p></section>' +
+    '<section class="author-block author-limits"><h2>제작 방식과 검토의 한계</h2><p>일부 가이드는 AI를 활용해 작성·정리하며, 공식 자료와 코드·계산·화면 검사는 확인 가능한 범위에서 구분해 수행합니다. 자동 재검사는 사람의 검토나 교육 전문가 감수를 뜻하지 않습니다. 설명용 가상 사례는 실제 학생의 활동·합격 사례가 아니며, 이 사이트의 자체 점검표도 대학 공식 평가표가 아닙니다. 오류 제보는 <a href="../contact/index.html">문의 페이지의 문의 양식</a>을 이용해 주세요.</p></section></div></div></section>';
+}
+
+// Policy documents: update badge, a sticky index of the numbered sections, and the text on a paper card.
+function docBody(key, page) {
+  const updated = (page.html.match(/<p class="doc-updated">([\s\S]*?)<\/p>/) || [])[1];
+  let n = 0;
+  const toc = [];
+  const html = page.html.replace(/<p class="doc-updated">[\s\S]*?<\/p>/, "").replace(/<h2>([\s\S]*?)<\/h2>/g, (match, text) => {
+    const id = "doc-" + (++n);
+    toc.push('<li><a href="#' + id + '">' + text.replace(/^\s*\d+\.\s*/, "") + '</a></li>');
+    return '<h2 id="' + id + '">' + text + '</h2>';
+  });
+  return '<section class="section doc-page"><div class="container"><header class="doc-head"><h1>' + esc(page.title) + '</h1><p class="lead">' + esc(page.description) + '</p>' + (updated ? '<p class="doc-badge">' + updated + '</p>' : '') + '</header>' +
+    '<div class="doc-layout"><nav class="doc-toc" aria-label="' + esc(page.title) + ' 목차"><p>목차</p><ol>' + toc.join("") + '</ol></nav><article class="trust-content doc-body">' + html + '</article></div></div></section>';
+}
+
 function renderTrustPage(key, page) {
-  const body = '<section class="section"><div class="container narrow"><h1>' + esc(page.title) + '</h1><p class="lead">' + esc(page.description) + '</p><div class="trust-content">' + page.html + '</div></div></section>';
+  const body = infoTabs(key) + (key === "about" ? aboutBody(page) : key === "author" ? authorBody(page) : key === "contact"
+    ? '<section class="section contact-page"><div class="container"><h1>' + esc(page.title) + '</h1><p class="lead">' + esc(page.description) + '</p><div class="contact-layout">' + CONTACT_GUIDE + page.html + '</div></div></section>'
+    : docBody(key, page));
   return documentHtml({ title: page.title, description: page.description, canonical: SITE_URL + "/" + key + "/", prefix: "../", body, page: key, ads: false });
 }
 

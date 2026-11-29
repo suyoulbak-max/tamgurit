@@ -14,6 +14,17 @@
     status.hidden = !message;
   }
 
+  // Live character count for the message box (also reset after a successful send).
+  var counter = form.querySelector("[data-contact-count]");
+  function updateCount() {
+    if (!counter) return;
+    var length = form.elements.message.value.length;
+    counter.textContent = length + " / 5000자";
+    counter.classList.toggle("is-near", length > 4500);
+  }
+  form.elements.message.addEventListener("input", updateCount);
+  form.addEventListener("reset", function () { setTimeout(updateCount, 0); });
+
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(key)) {
     showStatus("unavailable", "현재 문의 접수를 준비하고 있습니다. 잠시 후 다시 이용해 주세요.");
     return;
