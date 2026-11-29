@@ -27,6 +27,19 @@
       el.style.transitionDelay = Math.min(siblingIndex(el), 4) * 0.07 + "s";
       io.observe(el);
     });
+    // Fast scrolls or anchor jumps can skip the observer; anything that has reached the screen is shown anyway.
+    var sweep = function () {
+      document.querySelectorAll(".reveal:not(.is-visible)").forEach(function (el) {
+        if (el.getBoundingClientRect().top < window.innerHeight) {
+          io.unobserve(el);
+          el.classList.add("is-visible");
+          setTimeout(function () { done(el); }, 900);
+        }
+      });
+    };
+    var sweepTimer = null;
+    window.addEventListener("scroll", function () { clearTimeout(sweepTimer); sweepTimer = setTimeout(sweep, 120); }, { passive: true });
+    window.addEventListener("hashchange", sweep);
   }
 
   // Home relay track: the rail draws once, stage by stage, when the section comes into view.

@@ -2642,3 +2642,24 @@ ul.map-list li span { flex: none; color: var(--muted); font-size: 0.82rem; }
   .map-categories { grid-template-columns: minmax(0, 1fr); }
   .map-jump strong { font-size: 1.6rem; }
 }
+
+/* ---------- 탐구 클래스 목록: 상황별 시작 패널 · 접히는 수업 목록 ---------- */
+.class-hero-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 40px; align-items: center; margin-bottom: 28px; }
+.class-hero-grid .class-stats { margin-bottom: 0; }
+.class-starter { padding: 26px 24px; border-radius: 24px; background: #20395f; }
+.class-starter p { margin: 0 0 14px; color: #7fd6b9; font-weight: 800; }
+.class-starter ul { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+.class-starter a { position: relative; display: block; padding: 13px 44px 13px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.08); color: #fff; font-weight: 700; text-decoration: none; transition: background 0.15s ease; }
+.class-starter a::after { content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; border-top: 2px solid #7fd6b9; border-right: 2px solid #7fd6b9; transform: translateY(-50%) rotate(45deg); }
+.class-starter a:hover { background: rgba(127, 214, 185, 0.2); }
+.class-starter a:focus-visible { outline: 3px solid #7fd6b9; outline-offset: 2px; }
+
+.class-more { margin-top: 2px; }
+.class-more summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; color: var(--accent); font-size: 0.88rem; font-weight: 800; cursor: pointer; list-style: none; }
+.class-more summary::-webkit-details-marker { display: none; }
+.class-more summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.2s ease; }
+.class-more[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.class-more .class-lessons { margin-top: 0; padding-top: 0; border-top: 0; }
+@media (max-width: 900px) {
+  .class-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}

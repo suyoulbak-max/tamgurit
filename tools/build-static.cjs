@@ -417,8 +417,19 @@ function classCard(course, prefix, withLessons = false) {
   return '<article class="class-card" data-group="' + esc(course.group) + '" data-search="' + esc(search) + '"><a href="' + href + '" tabindex="-1">' + classCover(course, prefix) + '</a>' +
     '<p class="class-card-meta"><span>' + esc(classGroupBySlug.get(course.group).name) + '</span><span>' + esc(course.level) + ' · ' + lessons.length + '개 글</span></p>' +
     '<h3><a href="' + href + '">' + esc(course.title) + '</a></h3><p>' + esc(course.summary) + '</p>' +
-    (withLessons ? '<ol class="class-lessons">' + lessons.map((post, index) => '<li><span>' + pad2(index + 1) + '</span><a href="' + prefix + 'posts/' + esc(post.slug) + '.html">' + esc(post.title) + '</a></li>').join("") + '</ol>' : '') + '</article>';
+    // First three lessons stay open; the rest fold under a <details> (links remain in the HTML).
+    (withLessons ? (() => {
+      const item = (post, index) => '<li><span>' + pad2(index + 1) + '</span><a href="' + prefix + 'posts/' + esc(post.slug) + '.html">' + esc(post.title) + '</a></li>';
+      const rest = lessons.slice(3);
+      return '<ol class="class-lessons">' + lessons.slice(0, 3).map(item).join("") + '</ol>' +
+        (rest.length ? '<details class="class-more"><summary>' + rest.length + '편 더 보기</summary><ol class="class-lessons">' + rest.map((post, index) => item(post, index + 3)).join("") + '</ol></details>' : '');
+    })() : '') + '</article>';
 }
+
+// "Where do I start?" chooser: a reader's situation -> the course (or group) that answers it.
+const CLASS_STARTER = '<nav class="class-starter" aria-label="상황별로 코스 고르기"><p>지금 상황을 고르세요</p><ul>' +
+  [["보고서를 처음 써요", "classes/first-research-report.html"], ["세특에 남기고 싶어요", "classes/student-record-connection.html"], ["면접이 다가와요", "classes/record-based-interview.html"], ["과목을 골라야 해요", "classes/credit-system-course-selection.html"], ["희망 계열이 정해졌어요", "classes/index.html#track"]]
+    .map(([label, href]) => '<li><a href="../' + href + '">' + label + '</a></li>').join("") + '</ul></nav>';
 
 function renderClassIndex() {
   const total = classes.reduce((sum, course) => sum + course.lessons.length, 0);
@@ -427,9 +438,10 @@ function renderClassIndex() {
     return '<section class="class-group" id="' + esc(group.slug) + '"><div class="class-group-head"><div><h2>' + esc(group.name) + '</h2><p class="class-group-count">' + list.length + '개 코스</p></div><p>' + esc(group.description) + '</p></div>' +
       '<div class="class-grid">' + list.map((course) => classCard(course, "../", true)).join("") + '</div></section>';
   }).join("");
-  const body = '<section class="section class-hero"><div class="container"><span class="eyebrow">탐구 클래스</span><h1>순서대로 읽고,<br><span class="accent-text">내 보고서에 써 보세요.</span></h1>' +
+  const body = '<section class="section class-hero"><div class="container"><div class="class-hero-grid"><div><span class="eyebrow">탐구 클래스</span><h1>순서대로 읽고,<br><span class="accent-text">내 보고서에 써 보세요.</span></h1>' +
     '<p class="lead">흩어져 있던 탐구 글을 목적별 코스로 묶었습니다. 지금 필요한 코스를 골라 1편부터 차례대로 읽으면 주제 정하기에서 세특·면접까지 필요한 순서대로 이어집니다.</p>' +
     '<p class="class-stats"><strong>' + classes.length + '</strong> 개 코스 <strong>' + total + '</strong> 개 글</p>' +
+    '</div>' + CLASS_STARTER + '</div>' +
     '<div class="class-toolbar"><div class="chip-row" role="group" aria-label="코스 분야"><button type="button" data-group="all" aria-pressed="true">전체</button>' +
     classGroups.map((group) => '<button type="button" data-group="' + esc(group.slug) + '" aria-pressed="false">' + esc(group.name) + '</button>').join("") + '</div>' +
     '<label class="search-box"><span class="sr-only">코스 검색</span><input type="search" id="class-search" placeholder="코스·주제 찾기 (예: 면접, 의대)" autocomplete="off"></label></div></div></section>' +
