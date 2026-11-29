@@ -5,7 +5,7 @@ window.SiteData.config = {
   homeTitle: "탐구보고서 작성·고교학점제 과목 선택",
   tagline: "고교학점제·탐구보고서·세특 연결 가이드",
   description: "고등학생과 학부모를 위한 고교학점제 과목 선택, 탐구보고서 양식·작성 예시, 교과세특 연결 가이드입니다. 2028 대입 관련 공식 자료와 수업 탐구의 질문·자료·수정 과정을 함께 안내합니다.",
-  homeAds: false,
+  homeAds: true,
   url: "https://plus-literacy.co.kr",
   shareImage: "assets/og/site-default.png",
   shareImageAlt: "탐구보고서 플러스 — 고교학점제·탐구보고서·세특 연결 가이드",
