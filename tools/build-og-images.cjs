@@ -13,10 +13,10 @@ const OUT = path.join(ROOT, "assets/og");
 const force = process.argv.includes("--force");
 const ctx = { window: { SiteData: {} } };
 vm.createContext(ctx);
-for (const file of ["site.config.js", "posts.js", "columns.js"]) {
+for (const file of ["site.config.js", "posts.js", "columns.js", "classes.js"]) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, "data", file), "utf8"), ctx, { filename: file });
 }
-const { config, posts, columns } = ctx.window.SiteData;
+const { config, posts, columns, classes } = ctx.window.SiteData;
 const esc = (value) => String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const font = (file) => "data:font/woff2;base64," + fs.readFileSync(path.join(ROOT, "assets/fonts", file)).toString("base64");
 const logo = "data:image/svg+xml;base64," + fs.readFileSync(path.join(ROOT, "assets/icons/plus-literacy.svg")).toString("base64");
@@ -27,7 +27,8 @@ const style = `@font-face{font-family:SUIT;src:url(${font("SUIT-Variable.woff2")
 
 const items = [
   ...posts.filter((item) => item.status === "published").map((item) => ({ dir: "posts", kind: "탐구 가이드", item })),
-  ...columns.filter((item) => item.status === "published").map((item) => ({ dir: "columns", kind: "칼럼", item }))
+  ...columns.filter((item) => item.status === "published").map((item) => ({ dir: "columns", kind: "칼럼", item })),
+  ...classes.map((item) => ({ dir: "classes", kind: "탐구 클래스", item }))
 ];
 
 (async () => {

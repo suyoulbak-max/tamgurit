@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, "..");
 const target = path.join(root, "_site");
 const entries = [
   "index.html", "404.html", ".nojekyll", "CNAME", "ads.txt", "robots.txt", "sitemap.xml", "favicon.png", "favicon.ico",
-  "about", "admin", "assets", "author", "books", "categories", "columns", "contact", "data",
+  "about", "admin", "assets", "author", "books", "categories", "classes", "columns", "contact", "data",
   "disclaimer", "posts", "privacy", "sitemap", "terms",
   ...fs.readdirSync(root).filter((name) => /^naver[a-f0-9]+\.html$/.test(name))
 ];

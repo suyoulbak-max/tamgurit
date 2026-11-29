@@ -248,6 +248,7 @@
       brand(false) +
       '<nav class="nav" aria-label="주요 메뉴">' +
       navLink("홈", "index.html", "home") +
+      navLink("클래스", "classes/index.html", "classes") +
       navLink("학년별", "categories/grade-guide.html", "categories", "grade-guide") +
       navLink("과목별", "categories/subject-guide.html", "categories", "subject-guide") +
       navLink("진로·계열별", "categories/track-guide.html", "categories", "track-guide") +
@@ -317,7 +318,6 @@
     return '<article class="card">' + thumbnail +
       metaRow(post) +
       '<h3><a href="' + url("posts/" + encodeURIComponent(post.slug) + ".html") + '">' + escapeHtml(post.title) + "</a>" + newBadge(post) + "</h3>" +
-      "<p>" + escapeHtml(post.summary) + "</p>" +
       '<div class="card-footer"><span>' + escapeHtml(category ? category.name : "탐구 글") + "</span>" +
       '<a class="button" href="' + url("posts/" + encodeURIComponent(post.slug) + ".html") + '">읽기</a></div>' +
       "</article>";
@@ -328,7 +328,6 @@
     return '<article class="card">' + thumbnail +
       '<span class="tag accent">칼럼</span>' +
       '<h3><a href="' + url("columns/" + encodeURIComponent(column.slug) + ".html") + '">' + escapeHtml(column.title) + "</a>" + newBadge(column) + "</h3>" +
-      "<p>" + escapeHtml(column.summary) + "</p>" +
       '<div class="card-footer"><span>' + escapeHtml(column.updatedAt || column.publishedAt || "") + "</span>" +
       '<a class="button" href="' + url("columns/" + encodeURIComponent(column.slug) + ".html") + '">읽기</a></div>' +
       "</article>";

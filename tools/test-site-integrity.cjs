@@ -39,7 +39,7 @@ const shareImage = fs.readFileSync(path.join(root, config.shareImage));
 assert.equal(shareImage.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", "share asset must be a PNG");
 assert.equal(shareImage.readUInt32BE(16), config.shareImageWidth, "share width must match the actual image");
 assert.equal(shareImage.readUInt32BE(20), config.shareImageHeight, "share height must match the actual image");
-const directories = ["about", "admin", "author", "books", "categories", "columns", "contact", "disclaimer", "posts", "privacy", "sitemap", "terms"];
+const directories = ["about", "admin", "author", "books", "categories", "classes", "columns", "contact", "disclaimer", "posts", "privacy", "sitemap", "terms"];
 const htmlFiles = ["index.html", "404.html", ...directories.flatMap((dir) => fs.readdirSync(path.join(root, dir)).filter((name) => name.endsWith(".html")).map((name) => `${dir}/${name}`))];
 const failures = [];
 let links = 0;
