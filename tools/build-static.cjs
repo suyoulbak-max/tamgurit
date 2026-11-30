@@ -485,13 +485,13 @@ function classBox(post) {
     (next ? '<a class="class-box-next" href="' + esc(next.slug) + '.html"><span>다음 글</span>' + esc(next.title) + '</a>' : '<a class="class-box-next" href="../classes/index.html"><span>코스 마지막 글</span>다른 클래스 둘러보기</a>') + '</div></section>';
 }
 
-function postRow(post, prefix) {
+function postRow(post, prefix, pageCategory) {
   const cats = categoriesOf(post);
   const href = prefix + 'posts/' + esc(post.slug) + '.html';
   const search = [post.title, post.summary, post.grade, post.subject, post.track, ...(post.tags || []), ...cats.map((cat) => cat.name)].join(" ").toLowerCase();
   return '<article class="post-row" data-categories="' + esc(cats.map((cat) => cat.slug).join(" ")) + '" data-search="' + esc(search) + '">' +
     (post.thumbnail ? '<a class="post-row-thumb" href="' + href + '" tabindex="-1" aria-hidden="true"><img src="' + prefix + esc(post.thumbnail) + '" alt="" width="1200" height="675" loading="lazy" decoding="async"></a>' : '') +
-    '<div class="post-row-body"><p class="post-row-label">' + esc(cats[0] ? cats[0].name : "탐구 글") + '</p><h2 class="post-row-title"><a href="' + href + '">' + esc(post.title) + '</a></h2><p class="post-row-summary">' + esc(post.summary) + '</p>' +
+    '<div class="post-row-body"><p class="post-row-label">' + esc(pageCategory || (cats[0] ? cats[0].name : "탐구 글")) + '</p><h2 class="post-row-title"><a href="' + href + '">' + esc(post.title) + '</a></h2><p class="post-row-summary">' + esc(post.summary) + '</p>' +
     '<p class="post-row-meta"><span>' + esc(dotDate(post.publishedAt)) + '</span><span>' + esc(post.grade) + '</span>' + newBadge(post) + '</p></div></article>';
 }
 
@@ -647,13 +647,13 @@ function renderCategoryIndex() {
 }
 
 // The newest post in a category gets a wide lead card; the rest stay in the normal list rows.
-function categoryCard(post, prefix) {
+function categoryCard(post, prefix, pageCategory) {
   const cats = categoriesOf(post);
   const href = prefix + 'posts/' + esc(post.slug) + '.html';
   const search = [post.title, post.summary, post.grade, post.subject, post.track, ...(post.tags || []), ...cats.map((cat) => cat.name)].join(" ").toLowerCase();
   return '<article class="post-card post-card--feature" data-categories="' + esc(cats.map((cat) => cat.slug).join(" ")) + '" data-search="' + esc(search) + '">' +
     (post.thumbnail ? '<a class="post-card-thumb" href="' + href + '" tabindex="-1" aria-hidden="true"><img src="' + prefix + esc(post.thumbnail) + '" alt="" width="1200" height="675" loading="lazy" decoding="async"></a>' : '') +
-    '<div class="post-card-body"><p class="post-row-label">' + esc(cats[0] ? cats[0].name : "탐구 글") + '</p><h2 class="post-row-title"><a href="' + href + '">' + esc(post.title) + '</a></h2><p class="post-row-summary">' + esc(post.summary) + '</p>' +
+    '<div class="post-card-body"><p class="post-row-label">' + esc(pageCategory || (cats[0] ? cats[0].name : "탐구 글")) + '</p><h2 class="post-row-title"><a href="' + href + '">' + esc(post.title) + '</a></h2><p class="post-row-summary">' + esc(post.summary) + '</p>' +
     '<p class="post-row-meta"><span>' + esc(dotDate(post.publishedAt)) + '</span><span>' + esc(post.grade) + '</span>' + newBadge(post) + '</p></div></article>';
 }
 
@@ -667,7 +667,7 @@ function renderCategory(category) {
     '<nav class="chip-row cat-tabs" aria-label="다른 분류">' + ordered.map((item) => '<a href="' + esc(item.slug) + '.html"' + (item.slug === category.slug ? ' aria-current="page"' : '') + '>' + esc(item.name) + '</a>').join("") + '</nav>' +
     '<label class="search-box search-box--wide"><span class="sr-only">이 분류에서 검색</span><input type="search" id="cat-search" placeholder="이 분류에서 찾기 (예: 서론, 실험, 면접)" autocomplete="off"></label></div></section>' +
     '<section class="section list-section"><div class="container list-layout"><div class="list-main"><p class="list-count"><strong id="cat-count">' + matching.length + '</strong>편</p>' +
-    pagedGrid("category", matching.map((item, index) => index === 0 ? categoryCard(item, "../") : postRow(item, "../")), "post-rows", true) + '<p class="list-empty" hidden>찾는 글이 없습니다. 다른 낱말로 검색하거나 다른 분류를 골라 보세요.</p></div>' +
+    pagedGrid("category", matching.map((item, index) => index === 0 ? categoryCard(item, "../", category.name) : postRow(item, "../", category.name)), "post-rows", true) + '<p class="list-empty" hidden>찾는 글이 없습니다. 다른 낱말로 검색하거나 다른 분류를 골라 보세요.</p></div>' +
     '<aside class="list-aside">' + classAside("../") + '</aside></div></section>' + PAGER_SCRIPT +
     '<script>(function () { var list = document.getElementById("category-list"), input = document.getElementById("cat-search"), count = document.getElementById("cat-count"), empty = document.querySelector(".list-empty"); if (!list || !input) return;' +
     'input.addEventListener("input", function () { var terms = input.value.trim().toLowerCase().split(/\\s+/).filter(Boolean), n = 0; [].forEach.call(list.children, function (row) { var text = row.getAttribute("data-search"); var ok = terms.every(function (t) { return text.indexOf(t) >= 0; }); if (ok) { row.removeAttribute("data-out"); n++; } else row.setAttribute("data-out", ""); }); count.textContent = n; empty.hidden = n > 0; list.dispatchEvent(new Event("pager:refresh")); }); })();</script>';
