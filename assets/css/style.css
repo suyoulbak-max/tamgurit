@@ -2021,7 +2021,7 @@ textarea {
 .post-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; scroll-margin-top: 96px; padding-top: 22px; }
 .post-card { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-soft); overflow: hidden; }
 .post-card-thumb { display: block; background: var(--surface-soft); }
-.post-card-thumb img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.post-card-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .post-card-body { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 18px; }
 .post-card-body .post-row-meta { margin-top: auto; padding-top: 12px; }
 .post-card--feature { grid-column: 1 / -1; flex-direction: row; }
