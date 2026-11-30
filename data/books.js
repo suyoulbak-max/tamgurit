@@ -13,5 +13,6 @@ window.SiteData.books = [
   { label: "기술 경로", postSlug: "grade-1-fashion-design-reading-three-books-inquiry", title: "디지털 클로딩 개론", author: "고형석", publisher: "교문사", year: "2015", isbn: "9788936315153" },
   { label: "좌표 입문", postSlug: "common-math2-reading-geometry-sets-logic-inquiry", title: "데카르트가 들려주는 좌표 이야기", author: "김승태", publisher: "자음과모음" },
   { label: "집합·명제 연결", postSlug: "common-math2-reading-geometry-sets-logic-inquiry", title: "러셀이 들려주는 명제와 논리 이야기", author: "황선희", publisher: "자음과모음" },
-  { label: "대칭의 역사 확장", postSlug: "common-math2-reading-geometry-sets-logic-inquiry", title: "아름다움은 왜 진리인가", author: "이언 스튜어트", publisher: "승산" }
+  { label: "대칭의 역사 확장", postSlug: "common-math2-reading-geometry-sets-logic-inquiry", title: "아름다움은 왜 진리인가", author: "이언 스튜어트", publisher: "승산" },
+  {"label": "문학·규칙 읽기", "postSlug": "animal-farm-reading-rule-exceptions", "title": "동물농장", "author": "조지 오웰", "translator": "도정일", "publisher": "민음사", "year": "1998", "isbn": "9788937460050"}
 ];

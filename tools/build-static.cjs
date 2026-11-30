@@ -525,7 +525,7 @@ function renderBooks() {
     '<p class="books-count"><span><strong>' + bookPosts.length + '</strong>편의 독서 글</span><span><strong>' + books.length + '</strong>권의 책</span></p></div>' +
     '<div class="chip-row book-chips" role="group" aria-label="분류로 걸러 보기"><button type="button" data-filter="all" aria-pressed="true">전체</button>' +
     filters.map((slug) => '<button type="button" data-filter="' + slug + '" aria-pressed="false">' + esc(BOOK_FILTERS[slug]) + '</button>').join("") + '</div>' +
-    groups + '<p class="books-note">표지와 책 정보는 카카오 책 검색에서 가져왔습니다. 판본과 쪽수는 직접 읽은 책을 기준으로 확인하세요.</p></div></section>' +
+    groups + '<p class="books-note">표지가 있는 도서는 카카오 책 검색의 표지 정보를 사용합니다. 책 정보 링크는 출판사 또는 도서 검색 자료로 연결됩니다. 판본과 쪽수는 직접 읽은 책을 기준으로 확인하세요.</p></div></section>' +
     '<script>document.querySelectorAll(".book-chips button").forEach(function (button) { button.addEventListener("click", function () { var value = button.dataset.filter; document.querySelectorAll(".book-chips button").forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); }); document.querySelectorAll(".shelf-group").forEach(function (group) { group.hidden = value !== "all" && group.dataset.categories.split(" ").indexOf(value) < 0; }); }); });</script>';
   return documentHtml({ title: "추천도서", description: "생명과학·연구자 진로·패션디자인·수학 독서 글에서 고른 고등학생 추천도서입니다. 글마다 책을 고른 기준과 탐구 질문, 감상문·보고서 쓰는 법을 함께 안내합니다.", canonical: SITE_URL + "/books/", prefix: "../", body, page: "books", schemas: [list] });
 }

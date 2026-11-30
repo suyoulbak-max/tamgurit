@@ -2193,8 +2193,8 @@ textarea {
 .carousel-track::-webkit-scrollbar { display: none; }
 .carousel-track > .card { flex: 0 0 calc((100% - 40px) / 3); scroll-snap-align: start; }
 .carousel-btn { position: absolute; top: 38%; z-index: 2; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: 50%; background: #fff; box-shadow: var(--shadow-soft); color: var(--text); font-size: 1.6rem; line-height: 1; cursor: pointer; }
-.carousel-btn[data-dir="-1"] { left: -18px; }
-.carousel-btn[data-dir="1"] { right: -18px; }
+.carousel-btn[data-dir="-1"] { left: -16px; }
+.carousel-btn[data-dir="1"] { right: -16px; }
 .carousel-btn:disabled { opacity: 0; pointer-events: none; }
 
 .list-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }

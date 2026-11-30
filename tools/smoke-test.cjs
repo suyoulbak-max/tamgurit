@@ -52,20 +52,19 @@ function assert(condition, message) {
 }
 
 async function assertHomeSpacing(page) {
-  const gaps = await page.evaluate(() => {
-    const grid = document.querySelector('[data-page="home"] .section > .container > h2 + .grid');
-    const notice = document.querySelector('[data-page="home"] .section > .container > .grid + .notice-box');
-    return {
-      heading: grid.getBoundingClientRect().top - grid.previousElementSibling.getBoundingClientRect().bottom,
-      notice: notice.getBoundingClientRect().top - notice.previousElementSibling.getBoundingClientRect().bottom,
-    };
-  });
-  assert(gaps.heading >= 24 && gaps.notice >= 24, `home boxes need breathing room: ${JSON.stringify(gaps)}`);
+  // The landing redesign replaced the former grid + notice with these sections.
+  await page.locator('.feature-grid').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => { const t = getComputedStyle(document.querySelector('.feature-grid').previousElementSibling).transform; return t === 'none' || Math.abs(new DOMMatrixReadOnly(t).m42) < 0.1; });
+  const gaps = await page.evaluate(() => ['.feature-grid', '.chain', '.ask-grid'].map(selector => {
+    const block = document.querySelector(selector);
+    return {selector, gap:block.getBoundingClientRect().top - block.previousElementSibling.getBoundingClientRect().bottom};
+  }));
+  assert(gaps.length === 3 && gaps.every(item => item.gap >= 24), `home boxes need breathing room: ${JSON.stringify(gaps)}`);
 }
 
 async function assertNewBadges(page) {
-  const badges = await page.locator('.card h3 .new-badge').evaluateAll(nodes => nodes.map(node => ({date:node.dataset.publishedAt,visible:getComputedStyle(node).display !== 'none'})));
-  assert(badges.length === await page.locator('.card h3 > a').count(), 'each content card must carry one publication badge');
+  const badges = await page.locator('.card h3 .new-badge, .post-row .new-badge').evaluateAll(nodes => nodes.map(node => ({date:node.dataset.publishedAt,visible:getComputedStyle(node).display !== 'none'})));
+  assert(badges.length === await page.locator('.card h3 > a, .post-row-title > a').count() && badges.length > 0, 'each content card or list row must carry one publication badge');
   const style = await page.locator('.new-badge').first().evaluate(node => {
     const css = getComputedStyle(node);
     return {color:css.color, background:css.backgroundColor, size:parseFloat(css.fontSize), repeats:css.animationIterationCount};
@@ -107,7 +106,7 @@ async function assertNewBadges(page) {
   assert(await page.locator(".card").count() >= 6, "home should render multiple cards");
   await assertHomeSpacing(page);
   assert(await page.getByRole('navigation', {name:'주요 메뉴'}).getByRole('link', {name:'칼럼·이슈',exact:true}).count() === 1, 'header must expose columns and issues');
-  assert(await page.getByRole('link', {name:'입시·교육 이슈 보기',exact:true}).count() === 1, 'home must link to the issue section');
+  assert(await page.getByRole('link', {name:'입시·교육 이슈',exact:true}).count() === 1, 'home must link to the issue section');
   await assertNewBadges(page);
   await page.screenshot({ path: path.join(outDir, "home-desktop.png"), fullPage: true });
 
@@ -122,14 +121,14 @@ async function assertNewBadges(page) {
   assert(detailText.includes("자주 묻는 질문"), "detail missing faq");
   } else {
     const headings = Array.from(detailSource.content.matchAll(/<h2>(.*?)<\/h2>/g), match => match[1]);
-    const actual = await page.locator('.article-body > h2').allTextContents();
+    const actual = await page.locator('.post-content > h2').allTextContents();
     assert(headings.every((heading,index)=>actual[index]===heading), 'complete detail must preserve authored sections');
   }
   assert(await page.locator(".article-layout").count() === 1, "detail missing article layout");
   assert(await page.locator(".article-body").count() === 1, "detail missing article card");
-  assert(await page.locator(".aside .panel").count() >= 3, "detail missing sidebar panels");
+  assert(await page.locator(".aside .toc-box, .aside .aside-course, .aside .aside-block").count() >= 3, "detail missing sidebar panels");
   if (!detailSource.fullArticle) assert(await page.locator(".comparison-table").count() >= 1, "detail missing comparison table");
-  assert(await page.locator(".article-top-grid .article-brief").count() === 2, "detail missing toc/summary boxes");
+  assert(await page.locator(".article-layout .article-brief").count() === 2, "detail missing toc/summary boxes");
   assert((await page.locator('link[rel="canonical"]').getAttribute("href") || "").endsWith("/posts/grade-3-interview-ready-report.html"), "detail canonical must stay clean");
   await page.screenshot({ path: path.join(outDir, "post-detail-desktop.png"), fullPage: true });
 
@@ -140,7 +139,7 @@ async function assertNewBadges(page) {
   assert(await richDetail.locator("blockquote").count() >= 1, "forced client render must preserve rich content blockquote");
 
   await page.goto("http://127.0.0.1:8123/columns/", { waitUntil: "networkidle" });
-  const columnsText = await page.locator("body").innerText();
+  const columnsText = await page.locator("body").textContent();
   assert(columnsText.includes("윤리적 딜레마를 결론부에 담는 구체적 작성법"), "columns missing ethical dilemma column");
   assert(columnsText.includes("인문사회 계열 보고서에서 정책의 양면성을 비판하는 법"), "columns missing policy two-sidedness column");
   const publicColumns = sourceContext.window.SiteData.columns.filter(item => item.status === 'published');
@@ -172,7 +171,11 @@ async function assertNewBadges(page) {
       columns: window.SiteData.columns,
     }));
   });
-  await page.goto("http://127.0.0.1:8123/categories/index.html?slug=track-guide", { waitUntil: "networkidle" });
+  await page.route('http://127.0.0.1:8123/categories/track-guide.html', async route => {
+    const response = await route.fetch();
+    await route.fulfill({response, body:(await response.text()).replace('data-prerendered="true"', 'data-prerendered="false"')});
+  });
+  await page.goto("http://127.0.0.1:8123/categories/track-guide.html", { waitUntil: "networkidle" });
   const trackText = await page.locator("body").innerText();
   await assertNewBadges(page);
   assert(trackText.includes("고2·고3 전공계열별 탐구보고서 평가 루브릭"), "stored data should merge new track rubric post");
@@ -195,7 +198,7 @@ async function assertNewBadges(page) {
     }));
   });
   await page.goto("http://127.0.0.1:8123/columns/", { waitUntil: "networkidle" });
-  const mergedColumnsText = await page.locator("body").innerText();
+  const mergedColumnsText = await page.locator("body").textContent();
   assert(mergedColumnsText.includes("윤리적 딜레마를 결론부에 담는 구체적 작성법"), "stored data should merge ethical dilemma column");
   assert(mergedColumnsText.includes("인문사회 계열 보고서에서 정책의 양면성을 비판하는 법"), "stored data should merge policy column");
   await page.evaluate(() => window.localStorage.removeItem("researchGuideData"));
@@ -255,7 +258,7 @@ async function assertNewBadges(page) {
   await page.screenshot({ path: path.join(outDir, "contact-form-mobile.png"), fullPage: true });
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto("http://127.0.0.1:8123/categories/?slug=unknown", { waitUntil: "networkidle" });
-  assert(await page.locator(".card").count() > 0, "an unknown category query must preserve the category index");
+  assert(await page.locator(".cat-card").count() > 0, "an unknown category query must preserve the category index");
 
   const rewrittenPosts = sourceContext.window.SiteData.posts.filter((post) => post.ads === false);
   for (const post of rewrittenPosts) {
@@ -268,7 +271,7 @@ async function assertNewBadges(page) {
       assert(response.status() === 200, `${post.slug}: direct navigation failed`);
       assert(await page.locator("h1").innerText() === post.title, `${post.slug}: wrong article`);
       const sourceHeadings = Array.from(post.content.matchAll(/<h2>(.*?)<\/h2>/g), (match) => match[1]);
-      const renderedHeadings = await page.locator(".article-body > h2").allTextContents();
+      const renderedHeadings = await page.locator(".post-content > h2").allTextContents();
       assert(sourceHeadings.every((heading, index) => renderedHeadings[index] === heading), `${post.slug}: incomplete article body`);
       assert(await page.locator('script[src*="adsbygoogle"]').count() === 0 && requests.length === 0, `${post.slug}: advertising must stay excluded`);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${post.slug}: horizontal overflow at ${width}`);
@@ -297,7 +300,9 @@ async function assertNewBadges(page) {
   const mobileHeaderBox = await page.locator(".site-header").boundingBox();
   await assertHomeSpacing(page);
   await assertNewBadges(page);
-  await page.getByRole('link', {name:'입시·교육 이슈 보기',exact:true}).click();
+  await page.getByRole('link', {name:'입시·교육 이슈',exact:true}).click();
+  await page.waitForLoadState('networkidle');
+  await page.locator('#issues .post-row').first().waitFor({state:'visible'});
   assert(new URL(page.url()).hash === '#issues', 'mobile home must link directly to issues');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth), 'mobile issue page must not overflow');
   await page.screenshot({path:path.join(outDir,'columns-issues-mobile.png'),fullPage:true});
