@@ -646,12 +646,12 @@ function renderCategoryIndex() {
   return documentHtml({ title: "분류별 탐구보고서 가이드", description: "고교학점제 탐구 글을 학년, 과목, 진로·계열, 세특, 면접 기준으로 정리했습니다.", canonical: SITE_URL + "/categories/", prefix: "../", body, page: "categories", scripts: true });
 }
 
-// Category pages show posts as cards; the first (newest) card is drawn wide.
-function categoryCard(post, prefix, featured) {
+// The newest post in a category gets a wide lead card; the rest stay in the normal list rows.
+function categoryCard(post, prefix) {
   const cats = categoriesOf(post);
   const href = prefix + 'posts/' + esc(post.slug) + '.html';
   const search = [post.title, post.summary, post.grade, post.subject, post.track, ...(post.tags || []), ...cats.map((cat) => cat.name)].join(" ").toLowerCase();
-  return '<article class="post-card' + (featured ? ' post-card--feature' : '') + '" data-search="' + esc(search) + '">' +
+  return '<article class="post-card post-card--feature" data-categories="' + esc(cats.map((cat) => cat.slug).join(" ")) + '" data-search="' + esc(search) + '">' +
     (post.thumbnail ? '<a class="post-card-thumb" href="' + href + '" tabindex="-1" aria-hidden="true"><img src="' + prefix + esc(post.thumbnail) + '" alt="" width="1200" height="675" loading="lazy" decoding="async"></a>' : '') +
     '<div class="post-card-body"><p class="post-row-label">' + esc(cats[0] ? cats[0].name : "탐구 글") + '</p><h2 class="post-row-title"><a href="' + href + '">' + esc(post.title) + '</a></h2><p class="post-row-summary">' + esc(post.summary) + '</p>' +
     '<p class="post-row-meta"><span>' + esc(dotDate(post.publishedAt)) + '</span><span>' + esc(post.grade) + '</span>' + newBadge(post) + '</p></div></article>';
@@ -667,19 +667,24 @@ function renderCategory(category) {
     '<nav class="chip-row cat-tabs" aria-label="다른 분류">' + ordered.map((item) => '<a href="' + esc(item.slug) + '.html"' + (item.slug === category.slug ? ' aria-current="page"' : '') + '>' + esc(item.name) + '</a>').join("") + '</nav>' +
     '<label class="search-box search-box--wide"><span class="sr-only">이 분류에서 검색</span><input type="search" id="cat-search" placeholder="이 분류에서 찾기 (예: 서론, 실험, 면접)" autocomplete="off"></label></div></section>' +
     '<section class="section list-section"><div class="container list-layout"><div class="list-main"><p class="list-count"><strong id="cat-count">' + matching.length + '</strong>편</p>' +
-    pagedGrid("category", matching.map((item, index) => categoryCard(item, "../", index === 0)), "post-cards", true) + '<p class="list-empty" hidden>찾는 글이 없습니다. 다른 낱말로 검색하거나 다른 분류를 골라 보세요.</p></div>' +
+    pagedGrid("category", matching.map((item, index) => index === 0 ? categoryCard(item, "../") : postRow(item, "../")), "post-rows", true) + '<p class="list-empty" hidden>찾는 글이 없습니다. 다른 낱말로 검색하거나 다른 분류를 골라 보세요.</p></div>' +
     '<aside class="list-aside">' + classAside("../") + '</aside></div></section>' + PAGER_SCRIPT +
     '<script>(function () { var list = document.getElementById("category-list"), input = document.getElementById("cat-search"), count = document.getElementById("cat-count"), empty = document.querySelector(".list-empty"); if (!list || !input) return;' +
     'input.addEventListener("input", function () { var terms = input.value.trim().toLowerCase().split(/\\s+/).filter(Boolean), n = 0; [].forEach.call(list.children, function (row) { var text = row.getAttribute("data-search"); var ok = terms.every(function (t) { return text.indexOf(t) >= 0; }); if (ok) { row.removeAttribute("data-out"); n++; } else row.setAttribute("data-out", ""); }); count.textContent = n; empty.hidden = n > 0; list.dispatchEvent(new Event("pager:refresh")); }); })();</script>';
   return documentHtml({ title: category.name, description: category.description, canonical: SITE_URL + "/categories/" + category.slug + ".html", prefix: "../", body, page: "categories", slug: category.slug, scripts: true });
 }
 
+// The newest column in each section is a wide lead card; the rest keep the list-row layout.
 function columnRow(column, prefix, featured) {
   const href = prefix + 'columns/' + esc(column.slug) + '.html';
   const search = [column.title, column.summary, ...(column.tags || [])].join(" ").toLowerCase();
-  return '<article class="post-card' + (featured ? ' post-card--feature' : '') + '" data-search="' + esc(search) + '">' +
-    (column.thumbnail ? '<a class="post-card-thumb" href="' + href + '" tabindex="-1" aria-hidden="true"><img src="' + prefix + esc(column.thumbnail) + '" alt="" width="1200" height="675" loading="lazy" decoding="async"></a>' : '') +
-    '<div class="post-card-body"><p class="post-row-label">' + (column.kind === "issue" ? "입시·교육 이슈" : "작성 칼럼") + '</p><h3 class="post-row-title"><a href="' + href + '">' + esc(column.title) + '</a></h3><p class="post-row-summary">' + esc(column.summary) + '</p>' +
+  const label = column.kind === "issue" ? "입시·교육 이슈" : "작성 칼럼";
+  const thumb = column.thumbnail ? '<a class="' + (featured ? 'post-card-thumb' : 'post-row-thumb') + '" href="' + href + '" tabindex="-1" aria-hidden="true"><img src="' + prefix + esc(column.thumbnail) + '" alt="" width="1200" height="675" loading="lazy" decoding="async"></a>' : '';
+  if (!featured) return '<article class="post-row" data-search="' + esc(search) + '">' + thumb +
+    '<div class="post-row-body"><p class="post-row-label">' + label + '</p><h3 class="post-row-title"><a href="' + href + '">' + esc(column.title) + '</a></h3><p class="post-row-summary">' + esc(column.summary) + '</p>' +
+    '<p class="post-row-meta"><span>' + esc(dotDate(column.publishedAt)) + '</span>' + newBadge(column) + '</p></div></article>';
+  return '<article class="post-card post-card--feature" data-search="' + esc(search) + '">' + thumb +
+    '<div class="post-card-body"><p class="post-row-label">' + label + '</p><h3 class="post-row-title"><a href="' + href + '">' + esc(column.title) + '</a></h3><p class="post-row-summary">' + esc(column.summary) + '</p>' +
     '<p class="post-row-meta"><span>' + esc(dotDate(column.publishedAt)) + '</span>' + newBadge(column) + '</p></div></article>';
 }
 
@@ -688,7 +693,7 @@ function renderColumnIndex() {
   const issues = sortNewest(publishedColumns.filter((item) => item.kind === "issue"));
   const ISSUES_EMPTY = '<div class="notice-box"><strong>현재 발행된 이슈 해설은 없습니다.</strong><p>기사 제목만 모으거나 기존 작성 칼럼을 최신 뉴스로 바꿔 표시하지 않습니다. 확인된 공식 발표에 적용 학년도·대학·전형을 붙이고, 학생이 할 일과 아직 불확실한 내용을 구분한 해설을 선별해 이곳에 연결합니다.</p><p>입시 뉴스를 읽을 때는 보도일과 정책 적용일이 같은지, 발표가 확정 사항인지, 나에게 해당하는 학년·전형인지부터 확인하세요. 실제 준비 방법은 <a href="../posts/grade-3-interview-ready-report.html">대입 면접 준비 가이드</a>와 <a href="../posts/grade-2-subject-based-report.html">선택과목 기반 탐구 가이드</a>를 함께 활용할 수 있습니다.</p></div>';
   const section = (id, title, lead, list) => '<section id="' + id + '" class="column-section"><div class="column-section-head"><h2>' + title + ' <span class="column-count" data-count-for="' + id + '">' + list.length + '</span>편</h2><p>' + lead + '</p></div>' +
-    (list.length ? pagedGrid(id, list.map((item, index) => columnRow(item, "../", index === 0)), "post-cards", true) : ISSUES_EMPTY) + '</section>';
+    (list.length ? pagedGrid(id, list.map((item, index) => columnRow(item, "../", index === 0)), "post-rows", true) : ISSUES_EMPTY) + '</section>';
   const body = '<section class="section compact list-hero"><div class="container"><h1>칼럼·이슈 ' + publishedColumns.length + '편</h1>' +
     '<p class="lead">탐구보고서 작성 관점과 입시·교육 변화의 해설을 구분해 읽으세요. 작성 칼럼은 질문과 근거를 다듬는 방법을, 이슈 해설은 확인된 발표의 적용 대상과 준비할 일을 다룹니다.</p>' +
     '<label class="search-box search-box--wide"><span class="sr-only">칼럼 검색</span><input type="search" id="column-search" placeholder="예: 면접, 서울대, 서론, 설문" autocomplete="off"></label>' +
