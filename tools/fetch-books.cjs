@@ -35,7 +35,7 @@ async function search(book) {
 (async () => {
   const missing = [];
   for (const book of ctx.window.SiteData.books) {
-    if (!force && cache[book.title]) continue;
+    if (!force && cache[book.title]?.image?.trim()) continue;
     const item = await search(book);
     if (!item) { missing.push(book.title); continue; }
     cache[book.title] = { isbn: String(item.isbn).split(" ").pop(), image: item.thumbnail, link: item.url, pubdate: String(item.datetime).slice(0, 10) };
