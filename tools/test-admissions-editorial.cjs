@@ -11,7 +11,7 @@ for (const f of ['site.config','posts']) vm.runInContext(fs.readFileSync(path.jo
 const home = fs.readFileSync(path.join(root,'index.html'),'utf8');
 assert(home.includes('면접 반영 전형에서는 답변이 최종 평가에 영향을 줄 수 있습니다'), 'home needs qualified admissions relevance');
 assert(home.includes('모든 대학·전형이 탐구보고서를 별도로 평가하는 것은 아닙니다'), 'home must not imply universal report scoring');
-assert(!home.includes('adsbygoogle.js'), 'rewritten landing must stay ad-free before human review');
+assert.equal(home.includes('adsbygoogle.js'), c.window.SiteData.config.homeAds !== false, 'home ad loader must honor the explicit homeAds setting; article exclusions remain independent');
 const slugs = ['grade-3-interview-ready-report','student-record-natural-connection','interview-follow-up-checklist','research-report-evaluation-rubric'];
 for (const slug of slugs) {
  const post=c.window.SiteData.posts.find(p=>p.slug===slug);

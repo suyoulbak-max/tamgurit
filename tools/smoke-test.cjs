@@ -63,7 +63,7 @@ async function assertHomeSpacing(page) {
 }
 
 async function assertNewBadges(page) {
-  const badges = await page.locator('.card h3 .new-badge, .post-row .new-badge').evaluateAll(nodes => nodes.map(node => ({date:node.dataset.publishedAt,visible:getComputedStyle(node).display !== 'none'})));
+  const badges = await page.locator('.card h3 .new-badge, .post-row .new-badge, .post-card .new-badge').evaluateAll(nodes => nodes.map(node => ({date:node.dataset.publishedAt,visible:getComputedStyle(node).display !== 'none'})));
   assert(badges.length === await page.locator('.card h3 > a, .post-row-title > a').count() && badges.length > 0, 'each content card or list row must carry one publication badge');
   const style = await page.locator('.new-badge').first().evaluate(node => {
     const css = getComputedStyle(node);
@@ -144,8 +144,8 @@ async function assertNewBadges(page) {
   assert(columnsText.includes("인문사회 계열 보고서에서 정책의 양면성을 비판하는 법"), "columns missing policy two-sidedness column");
   const publicColumns = sourceContext.window.SiteData.columns.filter(item => item.status === 'published');
   await assertNewBadges(page);
-  assert(await page.locator('#writing .post-row').count() === publicColumns.filter(item => item.kind !== 'issue').length, 'writing columns must stay in their own section');
-  assert(await page.locator('#issues .post-row').count() === publicColumns.filter(item => item.kind === 'issue').length, 'issue cards must match published content only');
+  assert(await page.locator('#writing .post-row, #writing .post-card').count() === publicColumns.filter(item => item.kind !== 'issue').length, 'writing columns must stay in their own section');
+  assert(await page.locator('#issues .post-row, #issues .post-card').count() === publicColumns.filter(item => item.kind === 'issue').length, 'issue cards must match published content only');
   await page.getByRole('navigation', {name:'칼럼·이슈 바로가기'}).getByRole('link', {name:'입시·교육 이슈',exact:true}).click();
   assert(new URL(page.url()).hash === '#issues', 'issue navigation must reach its real anchor');
   await page.screenshot({path:path.join(outDir,'columns-issues-desktop.png'),fullPage:true});
