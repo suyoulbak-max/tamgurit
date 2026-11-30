@@ -166,7 +166,7 @@
   }
 
   function setMeta(title, description) {
-    var siteName = site.config.name || "탐구 플러스 리터러시";
+    var siteName = site.config.name || "탐구보고서 플러스";
     document.title = title ? title + " | " + siteName : siteName;
     var meta = document.querySelector('meta[name="description"]');
     if (meta && description) meta.setAttribute("content", description);
@@ -194,7 +194,7 @@
   }
 
   function setSeo(title, description, canonicalPath, type) {
-    var siteName = site.config.name || "탐구 플러스 리터러시";
+    var siteName = site.config.name || "탐구보고서 플러스";
     var fullTitle = title ? title + " | " + siteName : siteName;
     var canonical = absoluteUrl(canonicalPath || "index.html");
     setMeta(title, description);
@@ -237,9 +237,9 @@
   }
 
   function brand(isFooter) {
-    return '<a class="brand' + (isFooter ? ' brand--footer' : '') + '" href="' + url("index.html") + '" aria-label="' + escapeHtml(site.config.brandName || "탐구 플러스 리터러시") + ' 홈">' +
+    return '<a class="brand' + (isFooter ? ' brand--footer' : '') + '" href="' + url("index.html") + '" aria-label="' + escapeHtml(site.config.brandName || "탐구보고서 플러스") + ' 홈">' +
       '<img class="brand-mark" src="' + url("assets/icons/plus-literacy.svg?v=20261016") + '" width="44" height="44" alt="">' +
-      '<span class="brand-type"><strong class="brand-name">' + escapeHtml(site.config.brandName || "탐구 플러스 리터러시") + '</strong><span class="brand-tagline">' + escapeHtml(site.config.tagline) + '</span></span></a>';
+      '<span class="brand-type"><strong class="brand-name">' + escapeHtml(site.config.brandName || "탐구보고서 플러스") + '</strong><span class="brand-tagline">' + escapeHtml(site.config.tagline) + '</span></span></a>';
   }
 
   function header() {
@@ -247,12 +247,8 @@
       '<header class="site-header"><div class="container header-inner">' +
       brand(false) +
       '<nav class="nav" aria-label="주요 메뉴">' +
-      navLink("홈", "index.html", "home") +
-      navLink("학년별", "categories/grade-guide.html", "categories", "grade-guide") +
-      navLink("과목별", "categories/subject-guide.html", "categories", "subject-guide") +
-      navLink("진로·계열별", "categories/track-guide.html", "categories", "track-guide") +
-      navLink("주제 예시", "categories/topic-examples.html", "categories", "topic-examples") +
-      navLink("세특 연결", "categories/student-record.html", "categories", "student-record") +
+      navLink("클래스", "classes/index.html", "classes") +
+      navLink("탐구보고서 분류", "categories/index.html", "categories") +
       navLink("면접 대비", "categories/interview.html", "categories", "interview") +
       navLink("칼럼·이슈", "columns/index.html", "columns") +
       navLink("소개", "about/index.html", "about") +
@@ -294,7 +290,7 @@
       footerLink("이용약관", "terms/index.html") +
       footerLink("면책고지", "disclaimer/index.html") +
       "</nav></div>" +
-      '<div class="container footer-bottom"><span>© 2026 ' + escapeHtml(site.config.name || "탐구 플러스 리터러시") + " · 운영자 " + escapeHtml(site.config.ownerName || "운영자") + "</span>" +
+      '<div class="container footer-bottom"><span>© 2026 ' + escapeHtml(site.config.name || "탐구보고서 플러스") + " · 운영자 " + escapeHtml(site.config.ownerName || "운영자") + "</span>" +
       '<a href="' + url("contact/index.html") + '">문의 양식으로 연락하기</a></div></footer>';
   }
 
@@ -317,7 +313,6 @@
     return '<article class="card">' + thumbnail +
       metaRow(post) +
       '<h3><a href="' + url("posts/" + encodeURIComponent(post.slug) + ".html") + '">' + escapeHtml(post.title) + "</a>" + newBadge(post) + "</h3>" +
-      "<p>" + escapeHtml(post.summary) + "</p>" +
       '<div class="card-footer"><span>' + escapeHtml(category ? category.name : "탐구 글") + "</span>" +
       '<a class="button" href="' + url("posts/" + encodeURIComponent(post.slug) + ".html") + '">읽기</a></div>' +
       "</article>";
@@ -328,7 +323,6 @@
     return '<article class="card">' + thumbnail +
       '<span class="tag accent">칼럼</span>' +
       '<h3><a href="' + url("columns/" + encodeURIComponent(column.slug) + ".html") + '">' + escapeHtml(column.title) + "</a>" + newBadge(column) + "</h3>" +
-      "<p>" + escapeHtml(column.summary) + "</p>" +
       '<div class="card-footer"><span>' + escapeHtml(column.updatedAt || column.publishedAt || "") + "</span>" +
       '<a class="button" href="' + url("columns/" + encodeURIComponent(column.slug) + ".html") + '">읽기</a></div>' +
       "</article>";
@@ -645,7 +639,7 @@
   }
 
   function renderAuthorBox(authorName) {
-    return '<section class="author-box"><h2>글 작성자</h2><strong>' + escapeHtml(authorName || site.config.ownerName || "탐구가이드 편집팀") + "</strong><p>" +
+    return '<section class="author-box"><h2>글 작성자</h2><strong>' + escapeHtml(authorName || site.config.ownerName || "탐구보고서 플러스 편집팀") + "</strong><p>" +
       escapeHtml(site.config.ownerBio || "고교학점제 탐구보고서, 세특, 서류기반면접 준비 흐름을 정리합니다.") +
       "</p></section>";
   }
@@ -661,12 +655,12 @@
       "dateModified": item.updatedAt || item.publishedAt,
       "author": {
         "@type": "Person",
-        "name": item.authorName || site.config.ownerName || "탐구가이드 편집팀",
+        "name": item.authorName || site.config.ownerName || "탐구보고서 플러스 편집팀",
         "url": absoluteUrl("author/")
       },
       "publisher": {
         "@type": "Organization",
-        "name": site.config.name || "탐구 플러스 리터러시",
+        "name": site.config.name || "탐구보고서 플러스",
         "url": absoluteUrl("")
       },
       "mainEntityOfPage": canonical,
@@ -759,7 +753,7 @@
         "</div>";
     } else if (kind === "author") {
       extra = '<div class="trust-content">' +
-        "<h2>운영자 소개</h2><p>" + escapeHtml(site.config.ownerName || "탐구가이드 편집팀") + "는 고교학점제 환경에서 학생의 과목 선택, 탐구보고서 작성, 세특 기록, 서류기반면접 준비가 어떻게 연결되는지 정리하는 교육 콘텐츠 운영자입니다. 단순히 좋은 주제를 나열하기보다, 학생이 자신의 탐구 과정을 이해하고 말로 설명할 수 있도록 구조화된 안내를 만드는 데 초점을 둡니다.</p>" +
+        "<h2>운영자 소개</h2><p>" + escapeHtml(site.config.ownerName || "탐구보고서 플러스 편집팀") + "는 고교학점제 환경에서 학생의 과목 선택, 탐구보고서 작성, 세특 기록, 서류기반면접 준비가 어떻게 연결되는지 정리하는 교육 콘텐츠 운영자입니다. 단순히 좋은 주제를 나열하기보다, 학생이 자신의 탐구 과정을 이해하고 말로 설명할 수 있도록 구조화된 안내를 만드는 데 초점을 둡니다.</p>" +
         "<h2>전문성의 기준</h2><p>탐구보고서는 학년, 과목, 진로·계열, 수업 개념, 자료 조사 수준에 따라 작성 방향이 달라집니다. 운영자는 이 요소들을 분리해서 보지 않고, 보고서 주제 선정부터 세특 포인트, 면접 꼬리질문까지 이어지는 흐름을 기준으로 콘텐츠를 구성합니다.</p>" +
         "<h2>콘텐츠 검토 관점</h2><p>합격을 보장하는 표현, 과장된 성과 표현, 학생이 실제로 설명하기 어려운 문장은 피합니다. 대신 주제 선택 이유, 탐구 과정, 근거 자료, 한계와 보완점, 후속 질문처럼 학생이 서류기반면접에서 직접 답할 수 있는 요소를 중심으로 안내합니다.</p>" +
         "<h2>운영 철학</h2><p>이 사이트는 보고서를 대신 써주는 곳이 아니라, 학생이 자기 탐구를 더 분명하게 이해하도록 돕는 정보 사이트입니다. 좋은 탐구는 멋진 제목보다 좋은 질문에서 시작하고, 좋은 기록은 면접에서 다시 설명할 수 있을 때 더 힘을 갖는다고 봅니다.</p>" +
@@ -776,7 +770,7 @@
     } else if (kind === "terms") {
       extra = '<div class="trust-content">' +
         '<p class="doc-updated">최종 업데이트: 2026-06-06</p>' +
-        "<h2>1. 목적</h2><p>본 약관은 " + escapeHtml(site.config.name || "탐구 플러스 리터러시") + "의 콘텐츠 이용 조건과 사이트 이용 시 필요한 기본 기준을 안내하기 위해 마련되었습니다.</p>" +
+        "<h2>1. 목적</h2><p>본 약관은 " + escapeHtml(site.config.name || "탐구보고서 플러스") + "의 콘텐츠 이용 조건과 사이트 이용 시 필요한 기본 기준을 안내하기 위해 마련되었습니다.</p>" +
         "<h2>2. 제공 서비스</h2><p>사이트는 고교학점제 이해, 과목 선택, 탐구보고서 작성, 세특 연결, 서류기반면접 준비와 관련한 일반 교육 정보를 제공합니다.</p>" +
         "<h2>3. 콘텐츠 이용</h2><p>사이트의 글은 개인 학습과 진로 탐색을 위한 참고 자료로 이용할 수 있습니다. 출처 표시 없는 무단 복제, 대량 재배포, 상업적 전재, 자동 수집은 제한됩니다.</p>" +
         "<h2>4. 이용자의 책임</h2><p>이용자는 사이트 정보를 참고하되, 학교 교육과정, 담임교사 또는 교과 담당교사의 안내, 대학 입학처의 공식 자료를 함께 확인해야 합니다. 탐구보고서 작성 시 표절, 허위 작성, 대리 작성은 금지됩니다.</p>" +
@@ -788,7 +782,7 @@
     } else if (kind === "disclaimer") {
       extra = '<div class="trust-content">' +
         '<p class="doc-updated">최종 업데이트: 2026-06-06</p>' +
-        "<h2>1. 정보 제공 목적</h2><p>" + escapeHtml(site.config.name || "탐구 플러스 리터러시") + "의 콘텐츠는 고등학생과 학부모가 고교학점제, 탐구보고서, 세특, 서류기반면접을 이해하도록 돕기 위한 일반 교육 정보입니다.</p>" +
+        "<h2>1. 정보 제공 목적</h2><p>" + escapeHtml(site.config.name || "탐구보고서 플러스") + "의 콘텐츠는 고등학생과 학부모가 고교학점제, 탐구보고서, 세특, 서류기반면접을 이해하도록 돕기 위한 일반 교육 정보입니다.</p>" +
         "<h2>2. 보장하지 않는 사항</h2><p>사이트는 특정 대학 합격, 학생부 평가 결과, 면접 점수, 교과 선택의 유불리, 탐구보고서의 평가 결과를 보장하지 않습니다.</p>" +
         "<h2>3. 개별 상황의 차이</h2><p>학교별 교육과정 편성, 교과 담당교사의 평가 기준, 학생의 진로 희망, 대학별 전형 방식에 따라 적용 결과는 달라질 수 있습니다.</p>" +
         "<h2>4. 공식 자료 확인</h2><p>입시 제도, 대학별 전형, 고교학점제 운영 방식, 학교별 과목 개설 상황은 수시로 변동될 수 있습니다. 최종 판단 전에는 학교 공지, 교육청 자료, 대학 입학처 안내를 함께 확인해야 합니다.</p>" +
