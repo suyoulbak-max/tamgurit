@@ -2,7 +2,7 @@
 // Look up each book in data/books.js with the Kakao Book Search API and cache cover/ISBN/link
 // in data/books.meta.json. Runs locally; the Pages build only reads the cache, so no key is deployed.
 // (Naver's book endpoints answer SE05 "존재하지 않는 검색 api" even for keys whose blog/news search works.)
-// Usage: $env:KAKAO_REST_API_KEY="..."; node tools/fetch-books.cjs [--force]
+// Usage: put KAKAO_REST_API_KEY=... in the repo's .env (gitignored), or set it in the shell; then node tools/fetch-books.cjs [--force]
 "use strict";
 const fs = require("fs");
 const vm = require("vm");
@@ -10,6 +10,14 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const CACHE = path.join(ROOT, "data/books.meta.json");
+// Load KEY=value lines from .env; a variable already set in the shell wins.
+const envFile = path.join(ROOT, ".env");
+if (fs.existsSync(envFile)) {
+  for (const line of fs.readFileSync(envFile, "utf8").split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (match && !(match[1] in process.env)) process.env[match[1]] = match[2].replace(/^(["'])(.*)\1$/, "$2");
+  }
+}
 const key = process.env.KAKAO_REST_API_KEY;
 if (!key) throw new Error("KAKAO_REST_API_KEY is required.");
 const force = process.argv.includes("--force");
