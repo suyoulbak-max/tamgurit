@@ -2018,16 +2018,16 @@ textarea {
 .post-row-title a:hover { text-decoration: underline; }
 .post-row-summary { margin: 0; color: var(--muted); font-size: 0.95rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .post-row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 0; color: var(--muted); font-size: 0.85rem; }
-.post-rows > .post-card--feature { margin: 22px 0; }
+.post-rows > .post-card--feature { margin: 36px 0 40px; }
 .post-card { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-soft); overflow: hidden; }
 .post-card-thumb { display: block; background: var(--surface-soft); }
 .post-card-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .post-card-body { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 18px; }
 .post-card-body .post-row-meta { margin-top: auto; padding-top: 12px; }
 .post-card--feature { grid-column: 1 / -1; flex-direction: row; }
-.post-card--feature .post-card-thumb { flex: 0 0 48%; }
-.post-card--feature .post-card-thumb img { height: 100%; aspect-ratio: auto; }
-.post-card--feature .post-card-body { justify-content: center; padding: 28px 30px; }
+.post-card--feature .post-card-thumb { flex: 0 0 46%; padding: 22px; background: var(--surface-soft); }
+.post-card--feature .post-card-thumb img { height: auto; aspect-ratio: 16 / 10; border-radius: 6px; border: 1px solid var(--line); }
+.post-card--feature .post-card-body { justify-content: center; padding: 40px 44px; }
 .post-card--feature .post-row-title { font-size: 1.35rem; }
 .aside-block { padding-top: 18px; margin-bottom: 36px; border-top: 2px solid var(--text); }
 .section .aside-block h2 { margin: 0 0 14px; font-size: 1.1rem; }
@@ -2052,9 +2052,9 @@ textarea {
   .class-grid { grid-template-columns: minmax(0, 1fr); }
   .post-row { grid-template-columns: 112px minmax(0, 1fr); gap: 14px; padding: 16px 0; }
   .post-card--feature { flex-direction: column; }
-  .post-card--feature .post-card-thumb { flex: none; }
-  .post-card--feature .post-card-thumb img { height: auto; aspect-ratio: 16 / 9; }
-  .post-card--feature .post-card-body { padding: 18px; }
+  .post-card--feature .post-card-thumb { flex: none; padding: 14px; }
+  .post-card--feature .post-card-thumb img { aspect-ratio: 16 / 9; }
+  .post-card--feature .post-card-body { padding: 20px 18px 24px; }
   .post-card--feature .post-row-title { font-size: 1.1rem; }
   .section .post-row-title { font-size: 1rem; }
   .chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
