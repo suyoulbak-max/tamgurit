@@ -135,6 +135,7 @@ function header(prefix) {
       const category = categoryBySlug.get(slug);
       return '<a href="' + p + 'categories/' + slug + '.html"><strong>' + label + '</strong><span>' + esc(category ? category.description : "") + '</span></a>';
     }).join("") + '</div></div></div>' +
+    '<a href="' + p + 'subjects/index.html">선택과목</a>' +
     '<a href="' + p + 'categories/interview.html">면접 대비</a>' +
     '<a href="' + p + 'columns/index.html">칼럼·이슈</a>' +
     '<a href="' + p + 'books/index.html">추천도서</a>' +
@@ -148,7 +149,8 @@ function searchIndex() {
   const entries = [
     ...sortNewest(publishedPosts).map((post) => ({ k: "탐구 글", t: post.title, s: post.summary, u: "posts/" + post.slug + ".html", x: [post.grade, post.subject, post.track, ...(post.tags || [])].join(" ") })),
     ...sortNewest(publishedColumns).map((column) => ({ k: column.kind === "issue" ? "입시·교육 이슈" : "칼럼", t: column.title, s: column.summary, u: "columns/" + column.slug + ".html", x: (column.tags || []).join(" ") })),
-    ...classes.map((course) => ({ k: "탐구 클래스", t: course.title, s: course.summary, u: "classes/" + course.slug + ".html", x: course.short }))
+    ...classes.map((course) => ({ k: "탐구 클래스", t: course.title, s: course.summary, u: "classes/" + course.slug + ".html", x: course.short })),
+    { k: "선택과목", t: "선택과목 바로보기", s: "2022 개정 교육과정 고등학교 과목의 단원과 성취기준을 원문으로 찾아봅니다.", u: "subjects/index.html", x: "성취기준 선택과목 고교학점제 일반선택 진로선택 융합선택 단원" }
   ];
   return JSON.stringify(entries);
 }
@@ -161,7 +163,7 @@ function footer(prefix) {
     '<a class="button primary" href="' + p + 'contact/index.html">문의하기 →</a></div></section>' +
     '<footer class="site-footer"><div class="container footer-grid">' +
     '<div class="footer-brand">' + brand(p, true) + '<p>' + esc(config.description) + '</p><a class="footer-start" href="' + p + 'classes/index.html">처음이라면 탐구 클래스부터 읽어 보세요</a></div>' +
-    '<nav class="footer-column" aria-label="탐구"><h2>탐구</h2>' + '<a href="' + p + 'index.html">홈</a>' + '<a href="' + p + 'classes/index.html">탐구 클래스</a>' + '<a href="' + p + 'posts/index.html">전체 탐구 글</a>' + '<a href="' + p + 'categories/index.html">분류별 탐구 가이드</a>' + '<a href="' + p + 'categories/credit-system.html">고교학점제·과목 선택</a>' + '</nav>' +
+    '<nav class="footer-column" aria-label="탐구"><h2>탐구</h2>' + '<a href="' + p + 'index.html">홈</a>' + '<a href="' + p + 'classes/index.html">탐구 클래스</a>' + '<a href="' + p + 'posts/index.html">전체 탐구 글</a>' + '<a href="' + p + 'categories/index.html">분류별 탐구 가이드</a>' + '<a href="' + p + 'categories/credit-system.html">고교학점제·과목 선택</a>' + '<a href="' + p + 'subjects/index.html">선택과목 바로보기</a>' + '</nav>' +
     '<nav class="footer-column" aria-label="읽을거리"><h2>읽을거리</h2>' + '<a href="' + p + 'columns/index.html">칼럼·이슈</a>' + '<a href="' + p + 'columns/index.html#issues">입시·교육 이슈</a>' + '<a href="' + p + 'books/index.html">추천도서</a>' + '<a href="' + p + 'sitemap/index.html">사이트맵</a>' + '</nav>' +
     '<nav class="footer-column" aria-label="정보"><h2>정보</h2>' + '<a href="' + p + 'about/index.html">소개</a>' + '<a href="' + p + 'author/index.html">운영자</a>' + '<a href="' + p + 'contact/index.html">문의하기</a>' + '<a href="' + p + 'privacy/index.html">개인정보처리방침</a>' + '<a href="' + p + 'terms/index.html">이용약관</a>' + '<a href="' + p + 'disclaimer/index.html">면책고지</a>' + '</nav></div>' +
     '<div class="container footer-bottom"><span>© 2026 ' + esc(config.name) + ' · 운영자 ' + esc(config.ownerName) + '</span>' +
@@ -459,18 +461,20 @@ function renderClass(course) {
   const canonical = SITE_URL + "/classes/" + course.slug + ".html";
   const group = classGroupBySlug.get(course.group);
   const lessons = course.lessons.map((slug) => postBySlug.get(slug));
+  const faq = course.slug === RECORD_GUIDE_COURSE ? course.faq.concat(RECORD_GUIDE_FAQ) : course.faq;
   const related = classes.filter((item) => item !== course && item.group === course.group).concat(classes.filter((item) => item.group !== course.group)).slice(0, 3);
   const body = '<article class="section class-page"><div class="container class-page-inner"><p class="back-link-top"><a href="index.html">← 클래스 목록</a></p>' + classCover(course, "../", true) +
     '<p class="class-page-meta">' + esc(group.name) + ' · ' + esc(course.level) + ' · ' + lessons.length + '개 글</p><h1>' + esc(course.title) + '</h1>' + course.intro.map((text) => '<p class="class-intro">' + esc(text) + '</p>').join("") +
     '<section class="class-section"><h2>세 줄로 먼저 읽기</h2><ol class="class-three">' + course.threeLines.map((text) => '<li>' + esc(text) + '</li>').join("") + '</ol></section>' +
+    (course.slug === RECORD_GUIDE_COURSE ? recordGuideBlock() : '') +
     '<section class="class-section"><h2>순서대로 읽는 글 ' + lessons.length + '편</h2><ol class="class-lesson-list">' + lessons.map((post, index) => '<li><span class="class-lesson-no" aria-hidden="true">' + pad2(index + 1) + '</span><div><p class="class-lesson-grade">' + esc(post.grade) + ' · ' + esc(post.subject) + '</p><h3><a href="../posts/' + esc(post.slug) + '.html">' + esc(post.title) + '</a></h3><p>' + esc(post.summary) + '</p></div></li>').join("") + '</ol></section>' +
     '<section class="class-section"><h2>내 보고서에 적용할 때</h2><p>' + esc(course.apply) + '</p></section>' +
-    '<section class="class-section"><h2>자주 묻는 질문</h2>' + course.faq.map((item) => '<h3>' + esc(item.q) + '</h3><p>' + esc(item.a) + '</p>').join("") + '</section>' +
+    '<section class="class-section"><h2>자주 묻는 질문</h2><div class="faq-list">' + faq.map((item) => '<details><summary>' + esc(item.q) + '</summary><p>' + esc(item.a) + '</p></details>').join("") + '</div></section>' +
     shareBar(canonical, course.title + " | " + config.name, "이 코스를 친구와 함께 읽어 보세요") +
     '<section class="class-section"><h2>함께 보는 코스</h2><div class="class-grid">' + related.map((item) => classCard(item, "../")).join("") + '</div></section></div></article>';
   const list = { "@context": "https://schema.org", "@type": "ItemList", name: course.title, itemListOrder: "https://schema.org/ItemListOrderAscending", itemListElement: lessons.map((post, index) => ({ "@type": "ListItem", position: index + 1, name: post.title, url: SITE_URL + "/posts/" + post.slug + ".html" })) };
   return documentHtml({ title: course.title + " 코스", description: course.summary, canonical, prefix: "../", body, page: "classes", slug: course.slug, image: ogImage("classes", course.slug), shareScript: true,
-    schemas: [list, faqSchema(course.faq.map((item) => ({ question: item.q, answer: item.a }))), breadcrumbSchema([{ name: "홈", url: SITE_URL + "/" }, { name: "탐구 클래스", url: SITE_URL + "/classes/" }, { name: course.title, url: canonical }])] });
+    schemas: [list, faqSchema(faq.map((item) => ({ question: item.q, answer: item.a }))), breadcrumbSchema([{ name: "홈", url: SITE_URL + "/" }, { name: "탐구 클래스", url: SITE_URL + "/classes/" }, { name: course.title, url: canonical }])] });
 }
 
 // Post page: where this post sits in its course, with previous/next lessons.
@@ -716,6 +720,282 @@ const trustPages = {
   disclaimer: { title: "면책고지", description: "교육 정보의 적용 범위와 공식 자료 확인 원칙을 안내합니다.", html: '<p class="doc-updated">최종 업데이트: 2026-09-14</p><h2>1. 정보 제공 목적</h2><p>콘텐츠는 고등학생과 학부모가 고교학점제, 탐구보고서, 세특, 서류기반면접을 이해하도록 돕기 위한 일반 교육 정보입니다.</p><h2>2. 보장하지 않는 사항</h2><p>특정 대학 합격, 학생부 평가 결과, 면접 점수, 교과 선택의 유불리, 탐구보고서 평가 결과를 보장하지 않습니다.</p><h2>3. 개별 상황의 차이</h2><p>학교별 교육과정 편성, 담당교사의 평가 기준, 학생의 진로 희망, 대학별 전형 방식에 따라 적용 결과가 달라질 수 있습니다.</p><h2>4. 공식 자료 확인</h2><p>입시 제도와 학교 운영 방식은 변경될 수 있습니다. 최종 판단 전 학교 공지, 교육청 자료, 대학 입학처의 최신 공식 안내를 확인해야 합니다.</p><h2>5. 외부 자료와 이용자 판단</h2><p>외부 자료를 언급하더라도 해당 사이트의 정확성과 최신성을 보장하지 않습니다. 실제 보고서 작성과 면접 준비는 학생 본인의 학습 과정과 학교 안내에 맞게 조정해야 합니다.</p>' }
 };
 
+// ---------------------------------------------------------------------------
+// 선택과목 바로보기 (subjects/index.html) and the 2026 기준 block merged into the 세특으로 연결하기 course page.
+// Structure follows the reference tool/guide pages: 3-step course picker, card sections, FAQ accordion, numbered guide sections.
+// Achievement standards are the verbatim 2022 curriculum notice text (data/curriculum-2022-hs.json, made by tools/import-curriculum.cjs).
+const curriculum = JSON.parse(fs.readFileSync(path.join(ROOT, "data/curriculum-2022-hs.json"), "utf8"));
+const COURSE_TYPES = ["공통과목", "일반선택", "진로선택", "융합선택"];
+const COURSE_GROUPS = ["국어", "수학", "영어", "사회", "도덕", "과학", "정보", "기술·가정", "체육", "예술", "제2외국어", "한문", "과학 계열", "체육 계열", "예술 계열"];
+// Our posts are linked from a course when the course name appears in them; otherwise from its 교과 keywords.
+const GROUP_POST_KEYWORDS = { "국어": "국어|문학|독서|작문|화법|매체", "수학": "수학|대수|미적분|확률|통계|기하", "영어": "영어", "사회": "사회|경제|정치|법|지리|한국사|세계사|역사",
+  "도덕": "윤리|도덕", "과학": "과학|물리|화학|생명|지구", "정보": "정보|인공지능|AI|데이터|소프트웨어", "과학 계열": "과학|물리|화학|생명|지구|수학" };
+const courseBook = (course) => curriculum.source.bookPdf[course.book] || "";
+
+function writeCurriculumFiles() {
+  const dir = path.join(ROOT, "assets/curriculum");
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  // Script files loaded with <script>, not JSON + fetch, so the picker also works when a page is opened from disk (file://).
+  curriculum.courses.forEach((course, index) => fs.writeFileSync(path.join(dir, index + ".js"),
+    "window.SUBJECT_PICKER_LOADED(" + index + "," + jsonld({ name: course.name, group: course.group, type: course.type, book: course.book, pdf: courseBook(course), domains: course.domains }) + ");\n"));
+}
+
+// Runs in the browser; serialized with toString(), so it must not reference build-time variables.
+function subjectPicker() {
+  var data = window.SUBJECT_PICKER || { courses: [], posts: [], keywords: {} };
+  var $ = function (id) { return document.getElementById(id); };
+  var groupsBox = $("sp-groups"), search = $("sp-search"), coursesBox = $("sp-courses"), unitsBox = $("sp-units"), detail = $("sp-detail"), count = $("sp-count"), unitsTitle = $("sp-units-title");
+  if (!groupsBox || !coursesBox) return;
+  var TYPES = ["공통과목", "일반선택", "진로선택", "융합선택"];
+  var state = { group: "전체", course: null, unit: 0, file: null };
+  var cache = {}, pending = {};
+  window.SUBJECT_PICKER_LOADED = function (index, file) { if (pending[index]) { pending[index](file); delete pending[index]; } };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function norm(s) { return String(s).replace(/[\s⋅·]/g, "").toLowerCase(); }
+  function visibleCourses() {
+    var q = norm(search.value || "");
+    return data.courses.filter(function (c) { return (state.group === "전체" || c.g === state.group) && (!q || norm(c.n).indexOf(q) >= 0); });
+  }
+  function renderGroups() {
+    [].forEach.call(groupsBox.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-g") === state.group)); });
+  }
+  function renderCourses() {
+    var list = visibleCourses();
+    count.textContent = list.length + "개";
+    var html = "";
+    TYPES.forEach(function (type) {
+      var part = list.filter(function (c) { return c.t === type; });
+      if (!part.length) return;
+      html += '<li class="sp-type"><span class="sp-badge" data-type="' + esc(type) + '">' + esc(type) + '</span><em>' + part.length + '</em></li>';
+      part.forEach(function (c) {
+        // The 교과 label only helps in the mixed "전체" list; inside one 교과 it would repeat on every row.
+        html += '<li><button type="button" class="sp-item" data-c="' + c.i + '" aria-pressed="' + (state.course === c.i) + '"><span>' + esc(c.n) + '</span>' + (state.group === "전체" ? '<small>' + esc(c.g) + '</small>' : '') + '</button></li>';
+      });
+    });
+    coursesBox.innerHTML = html || '<li class="sp-empty">찾는 과목이 없습니다. 다른 교과를 고르거나 검색어를 줄여 보세요.</li>';
+  }
+  function related(course) {
+    var name = norm(course.n), words = data.keywords[course.g] ? new RegExp(data.keywords[course.g]) : null;
+    var exact = data.posts.filter(function (p) { return norm(p.x).indexOf(name) >= 0; });
+    // Posts that mention the 교과 keywords more often (title and subject) come first.
+    var count = function (text) { return (text.match(new RegExp(data.keywords[course.g], "g")) || []).length; };
+    var hits = function (p) { return count(p.t) * 3 + count(p.x); };
+    var loose = words ? data.posts.filter(function (p) { return exact.indexOf(p) < 0 && words.test(p.x); }).sort(function (a, b) { return hits(b) - hits(a); }) : [];
+    return exact.concat(loose).slice(0, 3);
+  }
+  function renderUnits() {
+    var file = state.file;
+    if (!file) { unitsTitle.textContent = "단원"; unitsBox.innerHTML = '<li class="sp-empty">과목을 고르세요.</li>'; return; }
+    unitsTitle.textContent = file.name;
+    unitsBox.innerHTML = file.domains.map(function (d, i) {
+      return '<li><button type="button" class="sp-item sp-unit" data-u="' + i + '" aria-pressed="' + (state.unit === i) + '"><b>' + (i + 1) + '</b><span>' + esc(d.name) + '</span></button></li>';
+    }).join("");
+  }
+  function renderDetail() {
+    var file = state.file;
+    if (!file) { detail.innerHTML = '<p class="sp-empty">단원을 고르면 성취기준이 나옵니다.</p>'; return; }
+    var d = file.domains[state.unit] || file.domains[0];
+    var course = data.courses[state.course];
+    var posts = related(course);
+    detail.innerHTML = '<p class="sp-meta">' + esc(file.group) + ' · ' + esc(file.name) + ' · ' + esc(file.type) + '</p>' +
+      '<h3>' + (state.unit + 1) + '. ' + esc(d.name) + '</h3>' +
+      '<p class="sp-label">성취기준 <b>' + d.standards.length + '</b></p><ol class="sp-standards">' +
+      d.standards.map(function (s) { return '<li><code>' + esc(s.code) + '</code><p>' + esc(s.text) + '</p></li>'; }).join("") + '</ol>' +
+      '<p class="sp-source">원문: 교육부 고시 제2022-33호 ' + esc(file.book) + (file.pdf ? ' · <a href="' + esc(file.pdf) + '" target="_blank" rel="noopener noreferrer">NCIC 원문 PDF ' + d.standards[0].page + '쪽</a>' : '') + '</p>' +
+      (posts.length ? '<div class="sp-related"><p class="sp-label">이 과목과 이어 읽을 탐구 글</p><ul>' + posts.map(function (p) { return '<li><a href="../' + esc(p.u) + '">' + esc(p.t) + '</a></li>'; }).join("") + '</ul></div>' : '');
+  }
+  function syncUrl() {
+    if (!window.history || !history.replaceState) return;
+    var params = new URLSearchParams();
+    if (state.course !== null) { params.set("s", data.courses[state.course].n); if (state.unit) params.set("u", String(state.unit + 1)); }
+    history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params.toString() : "") + location.hash);
+  }
+  function openCourse(index, unit, scroll) {
+    state.course = index; state.unit = unit || 0; state.file = null;
+    renderCourses(); renderUnits();
+    detail.innerHTML = '<p class="sp-empty">성취기준을 불러오는 중입니다.</p>';
+    var done = function (file) {
+      if (state.course !== index) return;
+      state.file = file; if (state.unit >= file.domains.length) state.unit = 0;
+      renderUnits(); renderDetail(); syncUrl();
+      if (scroll && window.matchMedia("(max-width: 900px)").matches) unitsBox.scrollIntoView({ block: "start", behavior: "smooth" });
+    };
+    if (cache[index]) return done(cache[index]);
+    var tag = document.createElement("script");
+    tag.src = "../assets/curriculum/" + index + ".js?v=" + data.version;
+    tag.onerror = function () { tag.remove(); delete pending[index]; if (state.course === index) detail.innerHTML = '<p class="sp-empty">성취기준을 불러오지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.</p>'; };
+    pending[index] = function (file) { cache[index] = file; tag.remove(); done(file); };
+    document.head.appendChild(tag);
+  }
+  groupsBox.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-g]"); if (!b) return;
+    state.group = b.getAttribute("data-g"); renderGroups(); renderCourses();
+  });
+  search.addEventListener("input", renderCourses);
+  coursesBox.addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (b) openCourse(Number(b.getAttribute("data-c")), 0, true); });
+  unitsBox.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-u]"); if (!b || !state.file) return;
+    state.unit = Number(b.getAttribute("data-u")); renderUnits(); renderDetail(); syncUrl();
+    if (window.matchMedia("(max-width: 900px)").matches) detail.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+  var params = new URLSearchParams(location.search), wanted = params.get("s");
+  renderGroups(); renderCourses(); renderUnits(); renderDetail();
+  if (wanted) {
+    var hit = data.courses.filter(function (c) { return norm(c.n) === norm(wanted); })[0];
+    if (hit) { state.group = hit.g; renderGroups(); openCourse(hit.i, Math.max(0, (Number(params.get("u")) || 1) - 1), false); }
+  }
+}
+
+function renderSubjectPicker() {
+  writeCurriculumFiles();
+  const courses = curriculum.courses.map((course, index) => ({ i: index, n: course.name, g: course.group, t: course.type }));
+  const groups = COURSE_GROUPS.filter((group) => courses.some((course) => course.g === group));
+  const total = curriculum.courses.reduce((sum, course) => sum + course.domains.reduce((n, domain) => n + domain.standards.length, 0), 0);
+  const posts = sortNewest(publishedPosts).map((post) => ({ t: post.title, u: "posts/" + post.slug + ".html", x: [post.title, post.subject, ...(post.tags || [])].join(" ") }));
+  const version = crypto.createHash("sha256").update(JSON.stringify(curriculum)).digest("hex").slice(0, 10);
+  const json = jsonld({ courses, posts, keywords: GROUP_POST_KEYWORDS, version });
+  const courseLink = (name) => '?s=' + encodeURIComponent(name) + '#picker';
+  // Static course list for crawlers and no-JS readers; the picker script replaces it.
+  const staticCourses = COURSE_TYPES.map((type) => {
+    const part = courses.filter((course) => course.t === type);
+    return part.length ? '<li class="sp-type"><span class="sp-badge" data-type="' + type + '">' + type + '</span><em>' + part.length + '</em></li>' + part.map((course) => '<li><a class="sp-item" href="' + courseLink(course.n) + '"><span>' + esc(course.n) + '</span><small>' + esc(course.g) + '</small></a></li>').join("") : '';
+  }).join("");
+  // One row per 교과: name on the left, its 일반·진로선택 courses as links that open the picker.
+  const coreRow = (group) => '<div class="sp-index-row"><h3>' + esc(group) + '</h3><div class="sp-index-types">' +
+    ["일반선택", "진로선택"].map((type) => '<div class="sp-index-type"><span class="sp-badge" data-type="' + type + '">' + type + '</span><ul>' +
+      courses.filter((course) => course.g === group && course.t === type).map((course) => '<li><a href="' + courseLink(course.n) + '">' + esc(course.n) + '</a></li>').join("") + '</ul></div>').join("") + '</div></div>';
+  // 보통 교과 counts only; 계열 선택 과목 (과학·체육·예술 계열) are counted separately.
+  const generalCount = (type) => courses.filter((course) => course.t === type && !/계열$/.test(course.g)).length;
+  const trackCount = courses.filter((course) => /계열$/.test(course.g)).length;
+  const faq = [
+    ["학교마다 열리는 과목이 다른 이유는 무엇인가요?", "총론의 과목표는 전국에서 개설할 수 있는 과목의 목록입니다. 실제로 어떤 과목을 몇 학년에 여는지는 학교 교육과정 편성에 따라 정해지므로, 이 페이지의 목록과 우리 학교 수강 신청 안내를 함께 보세요."],
+    ["성취기준 코드는 어떻게 읽나요?", "[12대수01-02]라면 12는 고등학교 선택 과목(10은 고등학교 공통 과목), 대수는 과목 약칭, 01은 단원(영역) 번호, 02는 그 단원의 두 번째 성취기준이라는 뜻입니다."],
+    ["성취기준을 보고 탐구 주제를 어떻게 고르나요?", "성취기준 문장에서 동사를 먼저 보세요. ‘설명할 수 있다’, ‘탐구할 수 있다’, ‘실생활과 연결하여 문제를 해결할 수 있다’처럼 학생이 해야 할 일이 적혀 있습니다. 그 동사를 수업에서 배운 개념 하나와 구할 수 있는 자료 하나로 좁히면 탐구 질문이 됩니다."],
+    ["보고 있는 과목과 단원을 다른 사람에게 보낼 수 있나요?", "과목과 단원을 고르면 주소 끝에 ?s=과목명&u=단원번호가 붙습니다. 그 주소를 그대로 보내면 같은 단원이 열립니다."]
+  ];
+  const body = '<section class="section compact list-hero cat-hero"><div class="container">' +
+    '<nav class="crumbs" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="../categories/credit-system.html">고교학점제·과목 선택</a><span aria-hidden="true">/</span><span class="crumb-current">선택과목 바로보기</span></nav>' +
+    '<div class="cat-hero-head"><img src="' + classIcon(classBySlug.get("credit-system-course-selection"), "../") + '" alt="" width="88" height="88"><div><h1>선택과목 바로보기</h1><p class="sp-hero-meta"><span class="sp-badge">2022 개정 교육과정</span><span>고등학교 ' + courses.length + '개 과목 · 성취기준 ' + total.toLocaleString("ko-KR") + '개</span></p></div></div>' +
+    '<p class="lead">교과를 고르고 과목과 단원을 차례로 누르면 교육부 고시 원문의 성취기준이 나옵니다. 성취기준은 수행평가와 세특이 무엇을 보고 쓰이는지 알려 주는 출발점입니다.</p>' +
+    '</div></section>' +
+    '<section class="section sp-section" id="picker" aria-labelledby="picker-title"><div class="container"><div class="sp-panel"><h2 class="sr-only" id="picker-title">과목별 성취기준 찾기</h2>' +
+    '<div class="sp-toolbar"><div class="sp-groups" id="sp-groups" role="group" aria-label="교과 고르기">' +
+    ["전체"].concat(groups).map((group) => '<button type="button" data-g="' + esc(group) + '" aria-pressed="' + (group === "전체") + '">' + esc(group) + '</button>').join("") + '</div>' +
+    '<label class="sp-search"><span class="sr-only">과목명 검색</span><input type="search" id="sp-search" placeholder="과목명 검색 (예: 미적분)" autocomplete="off"></label></div>' +
+    '<div class="sp-cols">' +
+    '<div class="sp-col"><h3 class="sp-col-head"><span class="sp-step">1</span>과목<small id="sp-count">' + courses.length + '개</small></h3><ul class="sp-list" id="sp-courses">' + staticCourses + '</ul></div>' +
+    '<div class="sp-col"><h3 class="sp-col-head"><span class="sp-step">2</span><span id="sp-units-title">단원</span></h3><ul class="sp-list" id="sp-units"><li class="sp-empty">과목을 고르세요.</li></ul></div>' +
+    '<div class="sp-col sp-col--wide"><h3 class="sp-col-head"><span class="sp-step">3</span>학습 내용</h3><div class="sp-detail" id="sp-detail" aria-live="polite"><p class="sp-empty">단원을 고르면 성취기준이 나옵니다.</p></div></div>' +
+    '</div><p class="sp-note">교육과정 출처: 교육부 고시 제2022-33호 「초·중등학교 교육과정」 별책(국가교육과정정보센터 공개 원문). 과목 유형은 국가교육위원회 고시 제2026-1호 일부개정 포함 총론 표 5·표 6 기준입니다.</p></div></div></section>' +
+    '<section class="sp-block"><div class="container"><div class="sp-block-head"><h2>탐구보고서와 자주 이어지는 일반·진로선택 과목</h2><p>과목 이름을 누르면 위 탐색기에서 그 과목의 단원과 성취기준이 열립니다.</p></div>' +
+    '<div class="sp-index">' + ["수학", "과학", "사회", "정보"].map(coreRow).join("") + '</div></div></section>' +
+    '<section class="sp-block"><div class="container"><div class="sp-explain">' +
+    '<div class="sp-explain-col"><h2>성취기준은 왜 확인하나요?</h2><p>성취기준은 그 과목을 배운 뒤 학생이 할 수 있어야 하는 일을 문장으로 적은 것입니다. 수행평가의 영역과 채점 기준도 이 문장에서 출발하고, 교과 세특은 교사가 그 수업에서 관찰한 내용을 바탕으로 씁니다.</p><p>그래서 탐구 주제를 고를 때 성취기준을 먼저 읽으면 수업과 동떨어진 주제를 피할 수 있습니다. 수행평가 방식과 세특 기재 기준은 <a href="../classes/student-record-connection.html#record-guide">세특으로 연결하기 코스의 ‘2026학년도 기준 한눈에 보기’</a>에 정리했습니다.</p></div>' +
+    '<div class="sp-explain-col"><h2>선택과목 유형은 어떻게 다른가요?</h2><dl class="sp-types">' +
+    '<dt><span class="sp-badge" data-type="공통과목">공통과목</span>' + generalCount("공통과목") + '개</dt><dd>모든 학생이 배우는 기초 과목입니다. 예: 공통국어1·2, 공통수학1·2, 통합과학1·2</dd>' +
+    '<dt><span class="sp-badge" data-type="일반선택">일반선택</span>' + generalCount("일반선택") + '개</dt><dd>교과의 기본 내용을 배우는 선택 과목입니다. 예: 대수, 물리학, 사회와 문화</dd>' +
+    '<dt><span class="sp-badge" data-type="진로선택">진로선택</span>' + generalCount("진로선택") + '개</dt><dd>교과별 심화 내용이나 진로와 이어지는 과목입니다. 예: 기하, 역학과 에너지, 경제</dd>' +
+    '<dt><span class="sp-badge" data-type="융합선택">융합선택</span>' + generalCount("융합선택") + '개</dt><dd>교과 안팎의 주제를 엮거나 실생활에 적용하는 과목입니다. 예: 수학과제 탐구, 융합과학 탐구, 사회문제 탐구</dd></dl>' +
+    '<p>위 개수는 보통 교과 기준입니다. 과학·체육·예술 계열 선택 과목 ' + trackCount + '개는 해당 계열 고등학교에서 주로 개설합니다. 과목 선택 기준은 <a href="../posts/career-elective-subject-types-assessment-guide.html">진로선택 과목 유형과 평가 가이드</a>와 <a href="../categories/credit-system.html">고교학점제·과목 선택</a> 글을 참고하세요.</p></div>' +
+    '</div></div></section>' +
+    '<section class="sp-block sp-block--last"><div class="container sp-faq"><div class="sp-faq-head"><h2>자주 묻는 질문</h2><p>과목 목록과 성취기준을 볼 때 자주 생기는 궁금증입니다.</p></div><div class="sp-faq-body"><div class="faq-list">' + faq.map(([q, a]) => '<details><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>').join("") + '</div>' +
+    '<aside class="sp-source-note" aria-label="원문과 이 페이지의 차이"><h3>원문과 이 페이지의 차이</h3><p>성취기준 문장은 고시 원문을 그대로 옮겼고, 수식 17개만 읽기 쉬운 표기로 바꿨습니다. 단원 이름은 원문의 영역 소제목이며, 소제목이 없는 과목은 ‘성취기준’ 한 묶음으로 보여 줍니다. 성취기준 해설과 탐구 활동 예시는 싣지 않았으니 원문 PDF에서 확인하세요. 2026년 일부개정 고시가 성취기준 문장에 반영됐는지는 아직 대조하지 않았습니다.</p></aside></div></div></section>' +
+    '<script>window.SUBJECT_PICKER=' + json + ';</script><script>(' + subjectPicker.toString() + ')();</script>';
+  return documentHtml({ title: "선택과목 바로보기: 2022 개정 교육과정 성취기준", description: "고등학교 " + courses.length + "개 과목의 단원과 성취기준을 교육부 고시 원문으로 찾아봅니다. 공통·일반·진로·융합선택 유형과 탐구 주제를 고르는 기준을 함께 안내합니다.", canonical: SITE_URL + "/subjects/", prefix: "../", body, page: "subjects", scripts: true,
+    schemas: [faqSchema(faq.map(([question, answer]) => ({ question, answer }))), breadcrumbSchema([{ name: "홈", url: SITE_URL + "/" }, { name: "고교학점제·과목 선택", url: SITE_URL + "/categories/credit-system.html" }, { name: "선택과목 바로보기", url: SITE_URL + "/subjects/" }])] });
+}
+
+// 수행평가·세특 가이드. Every fact carries the page of the official document it came from; editorial suggestions are labeled.
+const GUIDE_SOURCES = [
+  ["교육부 — 2026학년도 학교생활기록부 기재요령(고등학교, PDF)", "https://star.moe.go.kr/afile/fileDownload/HtLmn?menuName=m21100&bdId=107752"],
+  ["교육부 — 2028 대학입시제도 개편 확정안(2023-12-27, 별첨 HWP)", "https://www.moe.go.kr/boardCnts/fileDown.do?m=0204&s=moe&fileSeq=c6771be19593d96923d194f9281f7c47"],
+  ["뉴시스 — 학원, 학생부 수집·활용 금지…위반시 징역·벌금(2026-07-28)", "https://www.newsis.com/view/NISX20260728_0003726360"],
+  ["한국교육신문 — 학생 동의해도 학생부 상업적 이용 시 ‘법 위반’", "https://www.hangyo.com/mobile/article.html?no=108653"],
+  ["국가교육위원회 고시 제2026-1호 일부개정 포함 초·중등학교 교육과정 총론", "https://www.ne.go.kr/component/file/ND_fileDownload.do?q_fileSn=666&q_fileId=b741961e-773c-4f93-a396-1f3a9608ea11"]
+];
+const cite = (n) => '<a class="cite" href="#ref-' + n + '">[' + n + ']</a>';
+const guideTable = (caption, head, rows) => '<div class="guide-table"><table><caption>' + caption + '</caption><thead><tr>' + head.map((cell) => '<th scope="col">' + cell + '</th>').join("") + '</tr></thead><tbody>' +
+  rows.map((row) => '<tr>' + row.map((cell, index) => index === 0 ? '<th scope="row">' + cell + '</th>' : '<td>' + cell + '</td>').join("") + '</tr>').join("") + '</tbody></table></div>';
+const GUIDE_SECTIONS = [
+  { id: "assessment-in-class", short: "수행평가 방식", title: "2026학년도 수행평가는 어떻게 치르나?",
+    answer: "모든 수행평가는 수업 중에 실시하는 것이 원칙이고, 수업 밖에서 해 온 과제물을 채점하는 ‘과제형 수행평가’는 실시하지 않습니다.",
+    html: guideTable("수행평가 운영 원칙 — 2026학년도 학교생활기록부 기재요령(고등학교) PDF 106쪽, 인쇄 100쪽 " + cite(1), ["구분", "기준"], [
+      ["실시 시간", "모든 수행평가는 수업 중 실시가 원칙"],
+      ["과제형 수행평가", "수업 외 시간에 가정 등 학교 밖에서 한 과제물을 채점 대상으로 삼는 방식 — 실시하지 않음"],
+      ["암기식 수행평가", "사전 준비가 필요한 암기식 수행평가도 과제형에 포함될 수 있어 주의"]]) +
+      '<p>자료를 찾아 읽어 두는 개인 학습까지 막는 규정은 아닙니다. 다만 평가는 수업 시간 안에 이뤄지는 작성·발표·토론·질의응답으로 이뤄집니다. 학교마다 운영 방식이 다르므로 과제 안내문과 학기 평가계획에서 ‘수업 중 작성’, ‘평가 시점’, ‘제출물의 용도’를 직접 확인하세요.</p>',
+    more: [["../posts/research-report-vs-thesis-record-performance-assessment.html", "탐구보고서와 소논문 차이: 생기부 기재 제한과 과제형 수행평가 금지"]] },
+  { id: "semester-start", short: "학기 초 확인", title: "학기 초에는 무엇부터 확인하나?",
+    answer: "학기 초에 공개되는 과목별 평가계획에서 평가 영역, 반영 비율, 채점 기준, 실시 시기를 표로 옮겨 두는 것이 첫 단계입니다.",
+    html: guideTable("학기 흐름별 준비 순서 — 편집팀 학습 제안(공식 규정 아님)", ["시기", "할 일", "확인할 자료"], [
+      ["학기 시작 1~2주", "과목별 평가 영역·반영 비율·채점 기준·실시 시기를 한 장의 표로 정리", "학교 평가계획"],
+      ["수업 중", "질문을 바꾼 이유, 자료를 고른 기준, 결론을 고친 부분을 활동지와 발표에 남기기", "수업 활동지·실험 기록"],
+      ["평가 1주 전", "채점 기준과 내 기록을 대조해 빠진 근거 채우기", "채점 기준표"],
+      ["평가 직후", "확인한 한계와 다음에 던질 질문을 한 줄로 메모", "개인 학습 기록"]]) +
+      '<p>성취기준을 함께 보면 수행평가가 무엇을 확인하려는지 짐작할 수 있습니다. 과목별 성취기준은 <a href="../subjects/index.html">선택과목 바로보기</a>에서 단원별로 찾을 수 있습니다.</p>',
+    more: [["../posts/student-record-natural-connection.html", "탐구보고서와 세특 자연스럽게 연결하기"]] },
+  { id: "generative-ai", short: "생성형 AI 사용", title: "수행평가에서 생성형 AI를 써도 되나?",
+    answer: "허용 여부와 범위는 학교·과목·과제마다 다르므로 과제 안내가 가장 먼저입니다. 허용되더라도 결과를 그대로 내지 말고, 활용 이력과 출처 확인을 남기세요.",
+    html: '<ul><li><strong>허용 범위 먼저 확인:</strong> 안내문에 없으면 담당 교사에게 묻고, 확인한 날짜와 안내 문구를 적어 둡니다.</li><li><strong>넓히는 일만 맡기기:</strong> 주제 후보, 빠진 관점 점검처럼 범위를 넓히는 일은 도움을 받아도, 질문 선택·자료 해석·결론·한계는 직접 씁니다.</li><li><strong>출처는 실재부터:</strong> 제시된 참고문헌을 직접 열어 해당 쪽을 확인하지 못했다면 쓰지 않습니다.</li><li><strong>개인정보 입력 금지:</strong> 이름이 들어간 기록, 설문 원자료, 친구의 글은 외부 서비스에 넣지 않습니다.</li><li><strong>수업 중 재현:</strong> 수행평가는 수업 중 실시가 원칙이므로, 교실에서 같은 논리를 다시 설명하고 쓸 수 있어야 합니다.</li></ul>' +
+      '<p>위 다섯 가지는 편집팀의 안전 원칙이며 공식 규정이 아닙니다. 학생부 기재와 관련한 생성형 AI 기준은 해당 학년도 기재요령과 학교 안내로 확인하세요.</p>',
+    more: [["../columns/ai-performance-assessment-safe-use-principles.html", "2026 AI 수행평가에서 0점 위험을 피하는 탐구보고서 작성 원칙"]] },
+  { id: "report-thesis", short: "탐구보고서·소논문", title: "탐구보고서·소논문은 학생부에 어떻게 남나?",
+    answer: "교과 세특에는 연구보고서(소논문) 관련 사항을 입력할 수 없습니다. 수학과제 탐구 등 6개 과목만 수업 중 작성한 경우 실적을 빼고 특기사항을 적을 수 있습니다.",
+    html: guideTable("탐구보고서·소논문 기재 기준 — 2026학년도 기재요령 PDF 124쪽·인쇄 118쪽, PDF 88쪽·인쇄 82쪽 " + cite(1), ["구분", "학생부 기재"], [
+      ["교과 세특", "연구보고서(소논문) 관련 사항은 입력할 수 없음"],
+      ["예외 6개 과목", "수학과제 탐구, 사회문제 탐구, 융합과학 탐구, 과학과제 연구, 사회과제 연구, 윤리문제 탐구 — 교과 성취기준에 따라 수업 중 작성했고 특기할 만한 경우, 실적(제목·연구 주제·참여인원·소요시간)을 빼고 특기사항 기재 가능"],
+      ["창체 자율탐구활동", "정규교육과정에서 학교 안 학생 주도로 한 활동은 특기사항만 기재, 소논문 등 산출물 실적은 기재 불가"],
+      ["일반 교과의 탐구 결과물", "성취기준에 따라 수업에서 진행한 탐구 결과물은 수업산출물이 될 수 있음. 기록 대상은 제목이나 분량이 아니라 교사가 관찰한 과정"]]) +
+      '<p>예외 과목도 ‘소논문 제목을 적을 수 있는 과목’이 아닙니다. 수학과제 탐구의 성취기준은 <a href="../subjects/index.html?s=' + encodeURIComponent("수학과제 탐구") + '#picker">선택과목 바로보기</a>에서 확인할 수 있습니다.</p>',
+    more: [["../posts/research-report-vs-thesis-record-performance-assessment.html", "탐구보고서와 소논문 차이"]] },
+  { id: "who-writes", short: "세특 작성 주체", title: "세특은 누가 어떤 기준으로 쓰나?",
+    answer: "과목별 세부능력 및 특기사항은 교과 담당 교사가 수업과 수업에 연계된 수행평가에서 직접 관찰·평가한 내용으로 입력합니다. 학생이 문장을 써 가는 방식은 맞지 않습니다.",
+    html: '<p>기재요령은 학생부 서술형 항목을 교사가 직접 관찰·평가한 내용을 근거로 입력한다고 적습니다(PDF 33쪽, 인쇄 27쪽) ' + cite(1) + '. 학생이 작성한 자료 가운데 활용할 수 있는 것은 학교교육계획에 따라 교사 지도로 작성한 동료평가서, 자기평가서, 수업산출물(수행평가 결과물 포함), 소감문, 독후감으로 한정되고, 그 밖의 자료를 학생·학부모에게 요구하거나 받아서는 안 됩니다 ' + cite(1) + '.</p>' +
+      '<p>과목 세특은 교과 담당 교사가 학생참여형 수업과 수업에 연계된 수행평가에서 관찰한 내용을 바탕으로 학기별로 입력합니다(PDF 123쪽, 인쇄 117쪽) ' + cite(1) + '. 학생이 할 수 있는 일은 수업 중 질문과 과정을 분명히 드러내는 것입니다.</p>',
+    more: [["../posts/student-record-natural-connection.html", "탐구보고서와 세특 연결 기준"]] },
+  { id: "length", short: "세특 글자 수", title: "세특 글자 수와 NEIS 바이트 기준은?",
+    answer: "과목별 세특은 과목별 500자입니다. 2026학년도 1~2학년의 공통과목은 1과 2를 합쳐 500자이고, 행동특성 및 종합의견은 300자입니다.",
+    html: guideTable("학생부 항목별 최대 글자 수 — 2026학년도 기재요령 PDF 214쪽, 인쇄 208쪽(한글 기준) " + cite(1), ["항목", "최대 글자 수"], [
+      ["과목별 세부능력 및 특기사항", "과목별 500자 (2026학년도 1~2학년 공통과목은 1·2 합산 500자)"],
+      ["진로활동 특기사항", "500자"],
+      ["행동특성 및 종합의견", "300자"]]) +
+      '<p>NEIS는 글자 수를 바이트로 셉니다. 한글 1자를 3바이트로 계산하는 방식에서 500자는 1,500바이트입니다. 표에 없는 다른 항목의 글자 수는 원문 같은 쪽에서 확인하세요.</p>',
+    more: [["../posts/student-record-natural-connection.html", "세특에 남길 활동 사실 정리하기"]] },
+  { id: "five-grade", short: "5등급제 내신", title: "5등급제 내신에서 수행평가는 어디에 반영되나?",
+    answer: "2025학년도 고1부터 내신은 5등급 상대평가와 A~E 성취도를 함께 표기합니다. 수행평가는 지필평가와 함께 반영 비율만큼 과목 성적에 들어갑니다.",
+    html: guideTable("5등급 석차등급 누적 비율 — 교육부 2028 대학입시제도 개편 확정안(2023-12-27) " + cite(2), ["등급", "석차 누적 비율", "수강자 100명일 때"], [
+      ["1등급", "10% 이하", "10명"], ["2등급", "10% 초과 ~ 34% 이하", "24명"], ["3등급", "34% 초과 ~ 66% 이하", "32명"], ["4등급", "66% 초과 ~ 90% 이하", "24명"], ["5등급", "90% 초과 ~ 100%", "10명"]]) +
+      '<p>100명 예시는 동점자 처리를 뺀 단순 계산입니다. 1등급 범위가 넓어진 만큼 상위권에서 점수 차이가 작아질 수 있으므로, 학기 초에 과목별 수행평가 반영 비율부터 확인해 두면 준비의 우선순위를 정하기 쉽습니다.</p>',
+    more: [["../posts/2028-admission-changes-csat-school-record-guide.html", "2028 대입 변경사항 가이드"]] },
+  { id: "record-law", short: "학생부 거래 금지", title: "2026년 7월 29일부터 학생부와 관련해 무엇이 금지됐나?",
+    answer: "초·중등교육법 제25조의2가 시행되면서 학교생활기록부를 영업 목적으로 거래하거나 이용하는 행위가 금지됐습니다. 위반하면 5년 이하 징역 또는 5천만 원 이하 벌금에 처할 수 있습니다.",
+    html: '<p>사교육 업체가 대입 상담에 쓰려고 졸업생 등의 학생부를 사들이고 모으는 문제가 드러나면서 마련된 규정입니다 ' + cite(3) + '. 학생이 동의하더라도 학생부를 상업적으로 이용하면 법 위반이 될 수 있다는 교육부 설명도 보도됐습니다 ' + cite(4) + '.</p>' +
+      '<p>학생부 사본이나 입력 내용을 요구하는 상업 서비스는 신중하게 판단하세요. 탐구보고서 플러스는 학생부를 받거나 검토하지 않습니다. 정확한 조문은 국가법령정보센터의 초·중등교육법에서 확인하세요.</p>',
+    more: [] }
+];
+// The guide is merged into the 세특으로 연결하기 course page. Its own FAQ already covers 기록 보장·소논문 작성·세특 문장 전달.
+const RECORD_GUIDE_COURSE = "student-record-connection";
+const RECORD_GUIDE_FAQ = [
+  { q: "집에서 혼자 써 온 보고서도 수행평가 점수에 들어가나요?", a: "수행평가는 수업 중 실시가 원칙이고, 학교 밖에서 해 온 과제물을 채점하는 과제형 수행평가는 실시하지 않습니다. 집에서 읽고 조사한 내용은 수업 시간의 작성·발표에 쓰는 준비로 생각하세요." },
+  { q: "소논문 실적 대신 특기사항을 쓸 수 있는 예외 과목은 무엇인가요?", a: "2026학년도 기재요령은 수학과제 탐구, 사회문제 탐구, 융합과학 탐구, 과학과제 연구, 사회과제 연구, 윤리문제 탐구를 들고 있습니다. 이때도 제목·연구 주제·참여인원·소요시간 같은 실적은 적지 않습니다." },
+  { q: "공통과목 세특은 몇 자인가요?", a: "2026학년도 1~2학년이 듣는 공통과목은 1과 2를 합쳐 500자 안에서 기록됩니다(기재요령 PDF 214쪽, 인쇄 208쪽)." },
+  { q: "수행평가에 생성형 AI를 써도 되나요?", a: "학교와 과제 안내가 먼저입니다. 허용되더라도 결과를 그대로 내지 말고, 무엇을 받았고 무엇을 직접 확인했는지 기록을 남기세요." },
+  { q: "학원이나 업체에 학생부를 보내도 되나요?", a: "2026년 7월 29일부터 학생부를 영업 목적으로 거래·이용하는 행위가 금지됐습니다. 학생부를 요구하는 상업 서비스는 신중하게 판단하세요." }
+];
+
+function recordGuideBlock() {
+  const summary = ["모든 수행평가는 수업 중 실시가 원칙이고 과제형 수행평가는 실시하지 않습니다.", "평가 영역·반영 비율·채점 기준은 학기 초 과목별 평가계획에서 확인합니다.", "소논문 실적은 세특에 쓸 수 없고, 수학과제 탐구 등 6개 과목만 실적을 뺀 특기사항이 예외입니다.", "과목별 세특은 500자, 2026학년도 1~2학년 공통과목은 1·2 합산 500자입니다.", "2026년 7월 29일부터 학생부를 영업 목적으로 거래·이용하는 행위가 금지됐습니다."];
+  return '<section class="class-section record-guide" id="record-guide"><h2>2026학년도 기준 한눈에 보기</h2>' +
+    '<p class="record-guide-meta">탐구보고서 플러스 편집팀 · 확인 2026.12.02 · 2026학년도 학교생활기록부 기재요령(고등학교) 기준</p>' +
+    '<ol class="record-guide-summary">' + summary.map((item) => '<li>' + esc(item) + '</li>').join("") + '</ol>' +
+    GUIDE_SECTIONS.map((section, index) => '<details class="record-guide-item" id="' + section.id + '"' + (index === 0 ? ' open' : '') + '><summary><span class="record-guide-no">' + pad2(index + 1) + '</span>' + esc(section.title) + '</summary>' +
+      '<div class="record-guide-body"><div class="guide-answer"><p class="guide-answer-label">핵심 답변</p><p>' + esc(section.answer) + '</p></div>' + section.html +
+      (section.more.length ? '<p class="guide-more">더 읽기: ' + section.more.map(([href, label]) => '<a href="' + href + '">' + esc(label) + '</a>').join(" · ") + '</p>' : '') + '</div></details>').join("") +
+    '<div class="guide-refs"><h3 class="guide-refs-title">참고자료</h3><ol>' + GUIDE_SOURCES.map(([label, href], index) => '<li id="ref-' + (index + 1) + '"><a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a></li>').join("") + '</ol></div>' +
+    '<p class="record-guide-note">‘편집팀 학습 제안’이라고 적은 표와 원칙은 공식 규정이 아닙니다. 기재요령은 해마다 새로 발표되며, 실제 평가와 기록은 학교 학업성적관리규정과 담당 교사의 판단을 따릅니다.</p></section>';
+}
+
 // The contact page puts a "before you send" guide next to the form instead of the plain document layout.
 const CONTACT_GUIDE = '<aside class="contact-guide" aria-label="보내기 전에 확인할 내용"><img src="../assets/images/classes/record-based-interview.webp" alt="" width="96" height="96" loading="lazy"><h2>보내기 전에</h2>' +
   '<section><h3>빨리 확인할 수 있는 문의</h3><ul><li>관련 글의 제목이나 주소</li><li>고쳐야 할 문장과 이유</li><li>근거가 되는 공식 자료의 위치</li></ul></section>' +
@@ -819,7 +1099,7 @@ function renderHtmlSitemap() {
 }
 
 function sitemapXml() {
-  const staticUrls = [SITE_URL + "/", SITE_URL + "/categories/", ...indexableCategories.map((item) => SITE_URL + "/categories/" + item.slug + ".html"), SITE_URL + "/posts/", SITE_URL + "/columns/", SITE_URL + "/books/", SITE_URL + "/classes/", ...classes.map((item) => SITE_URL + "/classes/" + item.slug + ".html"), SITE_URL + "/author/", SITE_URL + "/about/", SITE_URL + "/contact/", SITE_URL + "/privacy/", SITE_URL + "/terms/", SITE_URL + "/disclaimer/", SITE_URL + "/sitemap/"];
+  const staticUrls = [SITE_URL + "/", SITE_URL + "/categories/", ...indexableCategories.map((item) => SITE_URL + "/categories/" + item.slug + ".html"), SITE_URL + "/posts/", SITE_URL + "/columns/", SITE_URL + "/books/", SITE_URL + "/classes/", ...classes.map((item) => SITE_URL + "/classes/" + item.slug + ".html"), SITE_URL + "/author/", SITE_URL + "/about/", SITE_URL + "/contact/", SITE_URL + "/privacy/", SITE_URL + "/terms/", SITE_URL + "/disclaimer/", SITE_URL + "/subjects/", SITE_URL + "/sitemap/"];
   const entries = staticUrls.map((loc) => ({ loc }))
     .concat(publishedPosts.map((item) => ({ loc: SITE_URL + "/posts/" + item.slug + ".html", lastmod: cleanDate(item) })))
     .concat(publishedColumns.map((item) => ({ loc: SITE_URL + "/columns/" + item.slug + ".html", lastmod: cleanDate(item) })));
@@ -842,6 +1122,7 @@ for (const category of indexableCategories) write("categories/" + category.slug 
 write("columns/index.html", renderColumnIndex());
 for (const column of publishedColumns) write("columns/" + column.slug + ".html", renderColumn(column));
 for (const [key, page] of Object.entries(trustPages)) write(key + "/index.html", renderTrustPage(key, page));
+write("subjects/index.html", renderSubjectPicker());
 write("books/index.html", renderBooks());
 write("classes/index.html", renderClassIndex());
 for (const course of classes) write("classes/" + course.slug + ".html", renderClass(course));

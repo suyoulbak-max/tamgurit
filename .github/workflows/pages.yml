@@ -36,6 +36,7 @@ jobs:
           node tools/test-static-post-layout.cjs
           node tools/test-toc-numbering.cjs
           node tools/test-column-thumbnail.cjs
+          node tools/test-curriculum-pages.cjs
           node tools/test-site-integrity.cjs
           node tools/prepare-pages.cjs
           node tools/test-site-integrity.cjs _site

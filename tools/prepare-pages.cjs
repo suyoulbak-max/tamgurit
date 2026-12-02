@@ -6,7 +6,7 @@ const target = path.join(root, "_site");
 const entries = [
   "index.html", "404.html", ".nojekyll", "CNAME", "ads.txt", "robots.txt", "sitemap.xml", "favicon.png", "favicon.ico",
   "about", "admin", "assets", "author", "books", "categories", "classes", "columns", "contact", "data",
-  "disclaimer", "posts", "privacy", "sitemap", "terms",
+  "disclaimer", "posts", "privacy", "sitemap", "subjects", "terms",
   ...fs.readdirSync(root).filter((name) => /^naver[a-f0-9]+\.html$/.test(name))
 ];
 if (fs.existsSync(target)) throw new Error("_site already exists; use a fresh checkout or move the previous preview before packaging.");
