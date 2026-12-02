@@ -14,5 +14,6 @@ window.SiteData.books = [
   { label: "좌표 입문", postSlug: "common-math2-reading-geometry-sets-logic-inquiry", title: "데카르트가 들려주는 좌표 이야기", author: "김승태", publisher: "자음과모음" },
   { label: "집합·명제 연결", postSlug: "common-math2-reading-geometry-sets-logic-inquiry", title: "러셀이 들려주는 명제와 논리 이야기", author: "황선희", publisher: "자음과모음" },
   { label: "대칭의 역사 확장", postSlug: "common-math2-reading-geometry-sets-logic-inquiry", title: "아름다움은 왜 진리인가", author: "이언 스튜어트", publisher: "승산" },
-  {"label": "문학·규칙 읽기", "postSlug": "animal-farm-reading-rule-exceptions", "title": "동물농장", "author": "조지 오웰", "translator": "도정일", "publisher": "민음사", "year": "1998", "isbn": "9788937460050"}
+  {"label": "문학·규칙 읽기", "postSlug": "animal-farm-reading-rule-exceptions", "title": "동물농장", "author": "조지 오웰", "translator": "도정일", "publisher": "민음사", "year": "1998", "isbn": "9788937460050"},
+  {"label": "환경·효과와 영향 읽기", "postSlug": "silent-spring-reading-effect-environment-evidence", "title": "침묵의 봄", "author": "레이첼 카슨", "translator": "김은령", "publisher": "에코리브르", "year": "2024", "edition": "개정증보판", "isbn": "9788962632729"}
 ];
