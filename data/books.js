@@ -25,5 +25,15 @@ window.SiteData.books = [
   "publisher": "창비",
   "year": "2019",
   "isbn": "9788936477196"
+},
+{
+  "label": "수학·축 시작점 비교 읽기",
+  "postSlug": "how-to-lie-statistics-reading-axis-baseline",
+  "title": "새빨간 거짓말, 통계",
+  "author": "대럴 허프",
+  "translator": "박영훈",
+  "publisher": "청년정신",
+  "year": "2022",
+  "isbn": "9788958612131"
 }
 ];
