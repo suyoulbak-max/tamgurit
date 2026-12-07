@@ -5,14 +5,32 @@
   var root = (script && script.getAttribute("data-root")) || "";
   var version = (script && script.getAttribute("data-index")) || "";
 
-  // Category panel. Hover/focus also opens it through CSS; this adds tap and keyboard support.
+  // Category panel. With a mouse on wide screens it opens on hover (closing shortly after the pointer leaves);
+  // click/tap and keyboard always work, which is what touch screens and the narrow scrolling nav use.
+  var hoverMenu = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1101px)");
   document.querySelectorAll(".nav-group").forEach(function (group) {
     var toggle = group.querySelector(".nav-toggle");
+    var closeTimer = null, hoverOpenedAt = 0;
     function set(open) {
+      clearTimeout(closeTimer);
       group.classList.toggle("is-open", open);
       toggle.setAttribute("aria-expanded", String(open));
     }
-    toggle.addEventListener("click", function () { set(!group.classList.contains("is-open")); });
+    group.addEventListener("mouseenter", function () {
+      if (!hoverMenu.matches) return;
+      if (!group.classList.contains("is-open")) hoverOpenedAt = Date.now();
+      set(true);
+    });
+    group.addEventListener("mouseleave", function () {
+      if (!hoverMenu.matches) return;
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(function () { set(false); }, 150);
+    });
+    toggle.addEventListener("click", function () {
+      // A click right after hover opened the panel should not close it again.
+      if (hoverMenu.matches && Date.now() - hoverOpenedAt < 400) return;
+      set(!group.classList.contains("is-open"));
+    });
     document.addEventListener("click", function (event) { if (!group.contains(event.target)) set(false); });
     group.addEventListener("keydown", function (event) {
       if (event.key === "Escape") { set(false); toggle.focus(); }
