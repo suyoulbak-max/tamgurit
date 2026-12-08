@@ -35,5 +35,16 @@ window.SiteData.books = [
   "publisher": "청년정신",
   "year": "2022",
   "isbn": "9788958612131"
+},
+{
+  "label": "역사·사실 선택과 서술 비교",
+  "postSlug": "what-is-history-reading-fact-selection",
+  "title": "역사란 무엇인가",
+  "author": "E. H. 카",
+  "translator": "김택현",
+  "publisher": "까치글방",
+  "year": "2015",
+  "edition": "개역판",
+  "isbn": "9788972915812"
 }
 ];
