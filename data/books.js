@@ -46,5 +46,16 @@ window.SiteData.books = [
   "year": "2015",
   "edition": "개역판",
   "isbn": "9788972915812"
+},
+{
+  "label": "공학·디자인의 대응 관계 읽기",
+  "postSlug": "design-everyday-things-reading-control-mapping",
+  "title": "디자인과 인간 심리",
+  "author": "도널드 노먼",
+  "translator": "박창호",
+  "publisher": "학지사",
+  "year": "2016",
+  "edition": "개정증보판",
+  "isbn": "9788999708862"
 }
 ];
