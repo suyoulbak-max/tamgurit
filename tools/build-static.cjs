@@ -226,9 +226,9 @@ function columnCard(column, prefix = "") {
 // Long lists stay complete in the HTML (crawlable links) and are paged client-side; #<id>-<n> keeps the page across back navigation.
 const PAGE_SIZE = 12;
 // cls picks the list style ("grid" cards or "post-rows"); force keeps the pager even for short lists (filtered lists).
-function pagedGrid(id, cards, cls = "grid", force = false) {
-  if (!force && cards.length <= PAGE_SIZE) return '<div class="' + cls + '">' + cards.join("") + '</div>';
-  return '<div class="' + cls + '" id="' + id + '-list" data-page-size="' + PAGE_SIZE + '">' + cards.join("") + '</div><nav class="pager" aria-label="목록 페이지"></nav>';
+function pagedGrid(id, cards, cls = "grid", force = false, size = PAGE_SIZE) {
+  if (!force && cards.length <= size) return '<div class="' + cls + '">' + cards.join("") + '</div>';
+  return '<div class="' + cls + '" id="' + id + '-list" data-page-size="' + size + '">' + cards.join("") + '</div><nav class="pager" aria-label="목록 페이지"></nav>';
 }
 // Items with data-out (set by a filter) are skipped; a filter dispatches "pager:refresh" on the list to re-page from 1.
 const PAGER_SCRIPT = '<script>document.querySelectorAll("[data-page-size]").forEach(function (grid) {' +
@@ -518,19 +518,20 @@ function renderBooks() {
       '<p class="shelf-label">' + esc(book.label) + '</p><h3>《' + esc(book.title) + '》</h3><p class="shelf-by">' + esc(book.author) + ' · ' + esc(book.publisher) + '</p>' +
       (meta.link ? '<a class="shelf-link" href="' + esc(meta.link) + '" rel="noopener" target="_blank">책 정보</a>' : '') + '</li>';
   };
-  const groups = bookPosts.map((post) => {
+  const shelves = bookPosts.map((post) => {
     const picked = books.filter((book) => book.postSlug === post.slug);
     return '<section class="shelf-group" data-categories="' + esc(filters.filter((slug) => inCategory(post, slug)).join(" ")) + '"><div class="shelf-info">' +
       '<p class="shelf-meta">이 글에서 고른 책 ' + picked.length + '권 · ' + esc(dotDate(post.publishedAt)) + '</p>' +
       '<h2><a href="../posts/' + esc(post.slug) + '.html">' + esc(post.title) + '</a></h2><p>' + esc(post.summary) + '</p>' +
       '<a class="shelf-more" href="../posts/' + esc(post.slug) + '.html">고르는 기준과 쓰는 법 읽기</a></div><ol class="shelf">' + picked.map(shelfBook).join("") + '</ol></section>';
-  }).join("");
+  });
   const body = '<section class="section books-page"><div class="container"><div class="books-head"><div><h1>추천도서</h1><p class="lead">책 제목만 나열하지 않습니다. 책마다 왜 읽는지, 어느 부분에서 어떤 질문을 찾고 어떻게 기록하는지 설명한 글과 함께 묶었습니다. 같은 제목도 판본마다 역자·쪽수가 다르니, 실제로 읽은 판의 서지와 장·쪽을 기록하세요.</p></div>' +
     '<p class="books-count"><span><strong>' + bookPosts.length + '</strong>편의 독서 글</span><span><strong>' + books.length + '</strong>권의 책</span></p></div>' +
     '<div class="chip-row book-chips" role="group" aria-label="분류로 걸러 보기"><button type="button" data-filter="all" aria-pressed="true">전체</button>' +
     filters.map((slug) => '<button type="button" data-filter="' + slug + '" aria-pressed="false">' + esc(BOOK_FILTERS[slug]) + '</button>').join("") + '</div>' +
-    groups + '<p class="books-note">표지는 도서 검색 또는 출판사의 공개 정보를 사용합니다. 책 정보 링크에서 판본을 확인할 수 있습니다. 판본과 쪽수는 직접 읽은 책을 기준으로 확인하세요.</p></div></section>' +
-    '<script>document.querySelectorAll(".book-chips button").forEach(function (button) { button.addEventListener("click", function () { var value = button.dataset.filter; document.querySelectorAll(".book-chips button").forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); }); document.querySelectorAll(".shelf-group").forEach(function (group) { group.hidden = value !== "all" && group.dataset.categories.split(" ").indexOf(value) < 0; }); }); });</script>';
+    // Shelves are tall, so a page holds fewer of them than the card lists.
+    pagedGrid("books", shelves, "shelf-list", true, 5) + '<p class="books-note">표지는 도서 검색 또는 출판사의 공개 정보를 사용합니다. 책 정보 링크에서 판본을 확인할 수 있습니다. 판본과 쪽수는 직접 읽은 책을 기준으로 확인하세요.</p></div></section>' +
+    '<script>document.querySelectorAll(".book-chips button").forEach(function (button) { button.addEventListener("click", function () { var value = button.dataset.filter; document.querySelectorAll(".book-chips button").forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); }); document.querySelectorAll(".shelf-group").forEach(function (group) { group.toggleAttribute("data-out", value !== "all" && group.dataset.categories.split(" ").indexOf(value) < 0); }); document.getElementById("books-list").dispatchEvent(new Event("pager:refresh")); }); });</script>' + PAGER_SCRIPT;
   return documentHtml({ title: "추천도서", description: "생명과학·연구자 진로·패션디자인·수학 독서 글에서 고른 고등학생 추천도서입니다. 글마다 책을 고른 기준과 탐구 질문, 감상문·보고서 쓰는 법을 함께 안내합니다.", canonical: SITE_URL + "/books/", prefix: "../", body, page: "books", schemas: [list] });
 }
 
