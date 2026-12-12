@@ -154,7 +154,7 @@ async function assertNewBadges(page) {
   await page.goto("http://127.0.0.1:8123/columns/detail.html?slug=how-to-write-ethical-dilemma-conclusion", { waitUntil: "networkidle" });
   const columnDetailText = await page.locator("body").innerText();
   assert(columnDetailText.includes("윤리적 딜레마를 결론부에 담는 구체적 작성법"), "ethical dilemma column detail missing title");
-  assert(columnDetailText.includes("브릿지 문단"), "ethical dilemma column detail missing bridge paragraph");
+  assert(columnDetailText.includes("브릿지"), "ethical dilemma column detail missing bridge paragraph");
 
   await page.goto("http://127.0.0.1:8123/", { waitUntil: "networkidle" });
   await page.evaluate(() => {

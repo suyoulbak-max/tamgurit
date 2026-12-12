@@ -57,5 +57,16 @@ window.SiteData.books = [
   "year": "2016",
   "edition": "개정증보판",
   "isbn": "9788999708862"
+},
+{
+  "label": "유전자·이타주의 읽기",
+  "postSlug": "selfish-gene-reading-altruism-lens",
+  "title": "이기적 유전자",
+  "author": "리처드 도킨스",
+  "translator": "이한음",
+  "publisher": "을유문화사",
+  "year": "2026",
+  "edition": "50주년 기념판",
+  "isbn": "9788932476506"
 }
 ];
