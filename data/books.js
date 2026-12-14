@@ -68,5 +68,15 @@ window.SiteData.books = [
   "year": "2026",
   "edition": "50주년 기념판",
   "isbn": "9788932476506"
+},
+{
+  "label": "분류·이름 읽기",
+  "postSlug": "fish-dont-exist-reading-taxonomy-order",
+  "title": "물고기는 존재하지 않는다",
+  "author": "룰루 밀러",
+  "translator": "정지인",
+  "publisher": "곰출판",
+  "year": "2021",
+  "isbn": "9791189327156"
 }
 ];
