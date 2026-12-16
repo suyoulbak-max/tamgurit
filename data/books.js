@@ -79,4 +79,16 @@ window.SiteData.books = [
   "year": "2021",
   "isbn": "9791189327156"
 }
+,
+{
+  "label": "선택 설계 읽기",
+  "postSlug": "nudge-final-edition-reading-choice-architecture",
+  "title": "넛지: 파이널 에디션",
+  "author": "리처드 탈러·캐스 R. 선스타인",
+  "translator": "이경식",
+  "publisher": "리더스북",
+  "year": "2022",
+  "edition": "파이널 에디션",
+  "isbn": "9788901260679"
+}
 ];
