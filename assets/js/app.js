@@ -193,7 +193,7 @@
     element.setAttribute(attr, value);
   }
 
-  function setSeo(title, description, canonicalPath, type) {
+  function setSeo(title, description, canonicalPath, type, image) {
     var siteName = site.config.name || "탐구보고서 플러스";
     var fullTitle = title ? title + " | " + siteName : siteName;
     var canonical = absoluteUrl(canonicalPath || "index.html");
@@ -206,16 +206,17 @@
     upsertMeta('meta[property="og:type"]', "content", type || "website");
     upsertMeta('meta[property="og:url"]', "content", canonical);
     upsertMeta('meta[name="twitter:card"]', "content", "summary_large_image");
-    if (site.config.shareImage) {
-      var shareImage = absoluteUrl(site.config.shareImage);
-      upsertMeta('meta[property="og:image"]', "content", shareImage);
-      upsertMeta('meta[property="og:image:secure_url"]', "content", shareImage);
-      upsertMeta('meta[property="og:image:width"]', "content", site.config.shareImageWidth);
-      upsertMeta('meta[property="og:image:height"]', "content", site.config.shareImageHeight);
-      upsertMeta('meta[property="og:image:alt"]', "content", site.config.shareImageAlt);
-      upsertMeta('meta[name="twitter:image"]', "content", shareImage);
-      upsertMeta('meta[name="twitter:image:alt"]', "content", site.config.shareImageAlt);
-    }
+    var shareImage = absoluteUrl(image || site.config.shareImage);
+    var shareWidth = image ? 1200 : site.config.shareImageWidth;
+    var shareHeight = image ? 630 : site.config.shareImageHeight;
+    var shareAlt = image ? title : site.config.shareImageAlt;
+    upsertMeta('meta[property="og:image"]', 'content', shareImage);
+    upsertMeta('meta[property="og:image:secure_url"]', 'content', shareImage);
+    upsertMeta('meta[property="og:image:width"]', 'content', shareWidth);
+    upsertMeta('meta[property="og:image:height"]', 'content', shareHeight);
+    upsertMeta('meta[property="og:image:alt"]', 'content', shareAlt);
+    upsertMeta('meta[name="twitter:image"]', 'content', shareImage);
+    upsertMeta('meta[name="twitter:image:alt"]', 'content', shareAlt);
     upsertMeta('meta[name="robots"]', "content", "index, follow");
   }
 
@@ -469,7 +470,7 @@
   }
 
   function sanitizeNode(node) {
-    var allowedTags = ["p", "strong", "em", "b", "i", "h2", "h3", "blockquote", "ul", "ol", "li", "br", "a", "figure", "figcaption", "img", "code"];
+    var allowedTags = ["p", "strong", "em", "b", "i", "h2", "h3", "blockquote", "ul", "ol", "li", "br", "a", "figure", "figcaption", "img", "code", "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td"];
     var blockedContentTags = ["script", "style", "iframe", "object", "embed"];
 
     if (node.nodeType === Node.TEXT_NODE) return escapeHtml(node.textContent);
@@ -495,6 +496,11 @@
     if (tag === "a") {
       var href = safeHref(node.getAttribute("href"));
       if (href) attrs = ' href="' + escapeHtml(href) + '"';
+    }
+    if (tag === "table" && node.getAttribute("class") === "guide-table") attrs += ' class="guide-table"';
+    if ((tag === "th" || tag === "td")) {
+      var scope = node.getAttribute("scope");
+      if (scope && /^(row|col|rowgroup|colgroup)$/.test(scope)) attrs += ' scope="' + scope + '"';
     }
 
     return "<" + tag + attrs + ">" + sanitizeChildren(node) + "</" + tag + ">";
@@ -708,7 +714,7 @@
     var related = (column.relatedPostSlugs || []).map(postBySlug).filter(Boolean);
     var canonicalPath = "columns/" + encodeURIComponent(column.slug) + ".html";
 
-    setSeo(column.title, column.summary, canonicalPath, "article");
+    setSeo(column.title, column.summary, canonicalPath, "article", "assets/og/columns-" + encodeURIComponent(column.slug) + ".png");
     setJsonLd("article-jsonld", articleJsonLd(column, "column", canonicalPath));
     layout('<article class="article-layout"><div class="article-body">' +
       '<header class="article-header column-header"><span class="tag accent">칼럼</span><h1>' + escapeHtml(column.title) + "</h1>" +
