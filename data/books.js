@@ -90,5 +90,16 @@ window.SiteData.books = [
   "year": "2022",
   "edition": "파이널 에디션",
   "isbn": "9788901260679"
+},
+{
+  "label": "상상의 질서 읽기",
+  "postSlug": "sapiens-shared-fiction-order-reading",
+  "title": "사피엔스",
+  "author": "유발 하라리",
+  "translator": "조현욱",
+  "publisher": "김영사",
+  "year": "2023",
+  "edition": "10주년·200쇄 기념판",
+  "isbn": "9788934972464"
 }
 ];
