@@ -270,9 +270,15 @@ async function assertNewBadges(page) {
       const response = await page.goto(`http://127.0.0.1:8123/posts/${post.slug}.html`, { waitUntil: "networkidle" });
       assert(response.status() === 200, `${post.slug}: direct navigation failed`);
       assert(await page.locator("h1").innerText() === post.title, `${post.slug}: wrong article`);
-      const sourceHeadings = Array.from(post.content.matchAll(/<h2>(.*?)<\/h2>/g), (match) => match[1]);
+      const sourceHeadings = Array.from(post.content.matchAll(/<h2[^>]*>(.*?)<\/h2>/g), (match) => match[1].replace(/<[^>]+>/g, "").trim());
       const renderedHeadings = await page.locator(".post-content > h2").allTextContents();
-      assert(sourceHeadings.every((heading, index) => renderedHeadings[index] === heading), `${post.slug}: incomplete article body`);
+      if (post.fullArticle === true) {
+        assert(sourceHeadings.length === renderedHeadings.length, `${post.slug}: heading count ${sourceHeadings.length} != ${renderedHeadings.length}`);
+        assert(sourceHeadings.every((heading, index) => renderedHeadings[index] === heading), `${post.slug}: incomplete article body`);
+      } else {
+        // Non-fullArticle records use the renderer's standard sections after the authored body; the authored headings must still all appear.
+        assert(sourceHeadings.length > 0 && sourceHeadings.every((heading) => renderedHeadings.includes(heading)), `${post.slug}: authored heading missing from rendered body`);
+      }
       assert(await page.locator('script[src*="adsbygoogle"]').count() === 0 && requests.length === 0, `${post.slug}: advertising must stay excluded`);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${post.slug}: horizontal overflow at ${width}`);
       await page.screenshot({ path: path.join(outDir, `${post.slug}-${width}.png`), fullPage: true });
