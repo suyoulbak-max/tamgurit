@@ -62,7 +62,7 @@ const records = [];
         assert.equal(metrics.homeLinks.length, 2, `${file}: header/footer branding missing`);
         for (const link of metrics.homeLinks) {
           assert.equal(link.name, "탐구보고서 플러스 홈");
-          assert.equal(new URL(link.href, base + file).href, base + "index.html");
+          assert.equal(new URL(link.href, base + file).href, base);
         }
         const stem = file.replaceAll("/", "-").replace(".html", "") + "-" + width;
         await page.screenshot({ path: path.join(output, stem + "-top.png") });
@@ -77,14 +77,14 @@ const records = [];
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `home overflow at ${width}`);
       await page.screenshot({ path: path.join(output, `home-breakpoint-${width}.png`) });
     }
-    await page.goto(base);
+    await page.goto(base + "index.html");
     await page.keyboard.press("Tab");
     assert.equal(await page.locator(":focus").textContent(), "본문 바로가기");
     await page.keyboard.press("Tab");
     assert.equal(await page.locator(":focus").getAttribute("aria-label"), "탐구보고서 플러스 홈");
     assert.notEqual(await page.locator(":focus").evaluate(el => getComputedStyle(el).outlineStyle), "none");
-    await Promise.all([page.waitForURL(base + "index.html"), page.keyboard.press("Enter")]);
-    assert.equal(page.url(), base + "index.html");
+    await Promise.all([page.waitForURL(base), page.keyboard.press("Enter")]);
+    assert.equal(page.url(), base);
     await page.route(base + 'index.html', async route => {
       const response = await route.fetch();
       await route.fulfill({response, body:(await response.text()).replace('data-prerendered="true"', 'data-prerendered="false"')});

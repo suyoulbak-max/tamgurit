@@ -115,7 +115,7 @@ function inCategory(post, slug) {
 const indexableCategories = categories.filter((category) => publishedPosts.some((post) => inCategory(post, category.slug)));
 
 function brand(prefix, footer = false) {
-  return '<a class="brand' + (footer ? ' brand--footer' : '') + '" href="' + prefix + 'index.html" aria-label="' + esc(config.brandName) + ' 홈">' +
+  return '<a class="brand' + (footer ? ' brand--footer' : '') + '" href="/" aria-label="' + esc(config.brandName) + ' 홈">' +
     '<img class="brand-mark" src="' + prefix + 'assets/icons/plus-literacy.svg?v=20261016" width="44" height="44" alt="">' +
     '<span class="brand-type"><strong class="brand-name">' + esc(config.name) + '</strong><span class="brand-tagline">' + esc(config.tagline) + '</span></span></a>';
 }
@@ -163,7 +163,7 @@ function footer(prefix) {
     '<a class="button primary" href="' + p + 'contact/index.html">문의하기 →</a></div></section>' +
     '<footer class="site-footer"><div class="container footer-grid">' +
     '<div class="footer-brand">' + brand(p, true) + '<p>' + esc(config.description) + '</p><a class="footer-start" href="' + p + 'classes/index.html">처음이라면 탐구 클래스부터 읽어 보세요</a></div>' +
-    '<nav class="footer-column" aria-label="탐구"><h2>탐구</h2>' + '<a href="' + p + 'index.html">홈</a>' + '<a href="' + p + 'classes/index.html">탐구 클래스</a>' + '<a href="' + p + 'posts/index.html">전체 탐구 글</a>' + '<a href="' + p + 'categories/index.html">분류별 탐구 가이드</a>' + '<a href="' + p + 'categories/credit-system.html">고교학점제·과목 선택</a>' + '<a href="' + p + 'subjects/index.html">선택과목 바로보기</a>' + '</nav>' +
+    '<nav class="footer-column" aria-label="탐구"><h2>탐구</h2>' + '<a href="/">홈</a>' + '<a href="' + p + 'classes/index.html">탐구 클래스</a>' + '<a href="' + p + 'posts/index.html">전체 탐구 글</a>' + '<a href="' + p + 'categories/index.html">분류별 탐구 가이드</a>' + '<a href="' + p + 'categories/credit-system.html">고교학점제·과목 선택</a>' + '<a href="' + p + 'subjects/index.html">선택과목 바로보기</a>' + '</nav>' +
     '<nav class="footer-column" aria-label="읽을거리"><h2>읽을거리</h2>' + '<a href="' + p + 'columns/index.html">칼럼·이슈</a>' + '<a href="' + p + 'columns/index.html#issues">입시·교육 이슈</a>' + '<a href="' + p + 'books/index.html">추천도서</a>' + '<a href="' + p + 'sitemap/index.html">사이트맵</a>' + '</nav>' +
     '<nav class="footer-column" aria-label="정보"><h2>정보</h2>' + '<a href="' + p + 'about/index.html">소개</a>' + '<a href="' + p + 'author/index.html">운영자</a>' + '<a href="' + p + 'contact/index.html">문의하기</a>' + '<a href="' + p + 'privacy/index.html">개인정보처리방침</a>' + '<a href="' + p + 'terms/index.html">이용약관</a>' + '<a href="' + p + 'disclaimer/index.html">면책고지</a>' + '</nav></div>' +
     '<div class="container footer-bottom"><span>© 2026 ' + esc(config.name) + ' · 운영자 ' + esc(config.ownerName) + '</span>' +
@@ -378,7 +378,7 @@ function renderPost(post) {
   const tocItems = toc.length >= 2 ? toc.map((item) => '<li><a href="#' + esc(item.id) + '">' + esc(item.text) + '</a></li>').join("")
     : (post.tableOfContents || []).map((item) => '<li>' + esc(String(item).replace(/^\s*\d+[.)]\s+/, '')) + '</li>').join("");
   const article = '<article class="article-layout"><div class="article-body"><header class="article-header">' +
-    '<nav class="crumbs" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="index.html">탐구 글</a>' + (category ? '<span aria-hidden="true">/</span><a class="crumb-current" href="../categories/' + esc(category.slug) + '.html">' + esc(category.name) + '</a>' : '') + '</nav>' +
+    '<nav class="crumbs" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="index.html">탐구 글</a>' + (category ? '<span aria-hidden="true">/</span><a class="crumb-current" href="../categories/' + esc(category.slug) + '.html">' + esc(category.name) + '</a>' : '') + '</nav>' +
     '<h1>' + esc(post.title) + '</h1><p class="article-subtitle">' + esc(post.subtitle || post.summary) + '</p>' +
     '<div class="byline-row"><img class="byline-avatar" src="../assets/icons/plus-literacy.svg?v=20261016" width="44" height="44" alt=""><div><a class="byline-name" href="../author/index.html">' + esc(author) + '</a>' +
     '<p class="byline-dates"><span>게시 ' + esc(dotDate(post.publishedAt)) + '</span><span>수정 ' + esc(dotDate(cleanDate(post))) + '</span><span>약 ' + minutes + '분</span></p></div></div>' +
@@ -545,7 +545,7 @@ function renderColumn(column) {
   const tags = (column.tags || []).filter(Boolean).slice(0, 6);
   const shareTitle = column.title + " | " + config.name;
   const article = '<article class="article-layout"><div class="article-body"><header class="article-header">' +
-    '<nav class="crumbs" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="index.html">칼럼·이슈</a><span aria-hidden="true">/</span><a class="crumb-current" href="index.html#' + (issue ? "issues" : "writing") + '">' + (issue ? "입시·교육 이슈" : "작성 칼럼") + '</a></nav>' +
+    '<nav class="crumbs" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="index.html">칼럼·이슈</a><span aria-hidden="true">/</span><a class="crumb-current" href="index.html#' + (issue ? "issues" : "writing") + '">' + (issue ? "입시·교육 이슈" : "작성 칼럼") + '</a></nav>' +
     '<h1>' + esc(column.title) + '</h1><p class="article-subtitle">' + esc(column.subtitle || column.summary) + '</p>' +
     '<div class="byline-row"><img class="byline-avatar" src="../assets/icons/plus-literacy.svg?v=20261016" width="44" height="44" alt=""><div><a class="byline-name" href="../author/index.html">' + esc(author) + '</a>' +
     '<p class="byline-dates"><span>게시 ' + esc(dotDate(column.publishedAt)) + '</span><span>수정 ' + esc(dotDate(cleanDate(column))) + '</span><span>약 ' + minutes + '분</span></p></div></div>' +
@@ -666,7 +666,7 @@ function renderCategory(category) {
   const matching = sortNewest(publishedPosts.filter((post) => inCategory(post, category.slug)));
   const iconCourse = classBySlug.get(CATEGORY_ICONS[category.slug]);
   const ordered = indexableCategories.slice().sort((x, y) => (CATEGORY_ORDER.indexOf(x.slug) + 99) % 99 - (CATEGORY_ORDER.indexOf(y.slug) + 99) % 99);
-  const body = '<section class="section compact list-hero cat-hero"><div class="container"><nav class="crumbs" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="index.html">분류별 가이드</a></nav>' +
+  const body = '<section class="section compact list-hero cat-hero"><div class="container"><nav class="crumbs" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="index.html">분류별 가이드</a></nav>' +
     '<div class="cat-hero-head">' + (iconCourse ? '<img src="' + classIcon(iconCourse, "../") + '" alt="" width="88" height="88">' : '') + '<div><h1>' + esc(category.name) + '</h1><p class="cat-count">' + matching.length + '개 글</p></div></div>' +
     '<p class="lead">' + esc(category.description) + '</p>' + '<p class="cat-hero-note">각 글은 탐구 주제만 제시하지 않고 교과 개념, 자료 조사, 한계 분석, 세특 연결, 서류기반면접 질문을 함께 다룹니다. 학생의 실제 수업 경험과 학교 안내에 맞게 조정해 활용하세요.</p>' +
     '<nav class="chip-row cat-tabs" aria-label="다른 분류">' + ordered.map((item) => '<a href="' + esc(item.slug) + '.html"' + (item.slug === category.slug ? ' aria-current="page"' : '') + '>' + esc(item.name) + '</a>').join("") + '</nav>' +
@@ -876,7 +876,7 @@ function renderSubjectPicker() {
     ["보고 있는 과목과 단원을 다른 사람에게 보낼 수 있나요?", "과목과 단원을 고르면 주소 끝에 ?s=과목명&u=단원번호가 붙습니다. 그 주소를 그대로 보내면 같은 단원이 열립니다."]
   ];
   const body = '<section class="section compact list-hero cat-hero"><div class="container">' +
-    '<nav class="crumbs" aria-label="현재 위치"><a href="../index.html">홈</a><span aria-hidden="true">/</span><a href="../categories/credit-system.html">고교학점제·과목 선택</a><span aria-hidden="true">/</span><span class="crumb-current">선택과목 바로보기</span></nav>' +
+    '<nav class="crumbs" aria-label="현재 위치"><a href="/">홈</a><span aria-hidden="true">/</span><a href="../categories/credit-system.html">고교학점제·과목 선택</a><span aria-hidden="true">/</span><span class="crumb-current">선택과목 바로보기</span></nav>' +
     '<div class="cat-hero-head"><img src="' + classIcon(classBySlug.get("credit-system-course-selection"), "../") + '" alt="" width="88" height="88"><div><h1>선택과목 바로보기</h1><p class="sp-hero-meta"><span class="sp-badge">2022 개정 교육과정</span><span>고등학교 ' + courses.length + '개 과목 · 성취기준 ' + total.toLocaleString("ko-KR") + '개</span></p></div></div>' +
     '<p class="lead">교과를 고르고 과목과 단원을 차례로 누르면 교육부 고시 원문의 성취기준이 나옵니다. 성취기준은 수행평가와 세특이 무엇을 보고 쓰이는지 알려 주는 출발점입니다.</p>' +
     '</div></section>' +
@@ -1071,7 +1071,7 @@ function renderTrustPage(key, page) {
 function renderNotFound() {
   const starts = [["/classes/index.html", "탐구 클래스", "목적별 코스로 순서대로 읽기"], ["/posts/index.html", "전체 탐구 글", publishedPosts.length + "편 검색하고 분류로 걸러 보기"], ["/categories/index.html", "분류별 가이드", "학년·과목·계열·세특·면접 기준"], ["/columns/index.html", "칼럼·이슈", "작성 관점과 입시·교육 해설"]];
   const body = '<section class="section nf-page"><div class="container nf-inner"><img src="/assets/images/classes/first-research-report.webp" alt="" width="160" height="160"><p class="nf-code">404</p><h1>찾는 페이지가 없습니다</h1>' +
-    '<p class="lead">주소가 바뀌었거나 삭제된 페이지일 수 있습니다. 검색하거나 아래에서 다시 시작해 보세요.</p><p class="nf-search"><button type="button" class="pill-button primary" onclick="var b=document.querySelector(\'.search-open\'); if (b) b.click();">사이트 검색하기</button><a class="pill-button" href="/index.html">홈으로</a></p>' +
+    '<p class="lead">주소가 바뀌었거나 삭제된 페이지일 수 있습니다. 검색하거나 아래에서 다시 시작해 보세요.</p><p class="nf-search"><button type="button" class="pill-button primary" onclick="var b=document.querySelector(\'.search-open\'); if (b) b.click();">사이트 검색하기</button><a class="pill-button" href="/">홈으로</a></p>' +
     '<div class="nf-links">' + starts.map(([href, title, text]) => '<a href="' + href + '"><strong>' + title + '</strong><span>' + text + '</span></a>').join("") + '</div></div></section>';
   return documentHtml({ title: "페이지를 찾을 수 없습니다", description: "요청한 페이지를 찾을 수 없습니다.", canonical: SITE_URL + "/404.html", prefix: "/", body, page: "not-found", ads: false, robots: "noindex, nofollow" });
 }
@@ -1086,7 +1086,7 @@ function renderHtmlSitemap() {
   const courses = classes.map((course) => '<section class="map-course"><a class="map-course-head" href="../classes/' + esc(course.slug) + '.html"><img src="' + classIcon(course, "../") + '" alt="" width="44" height="44" loading="lazy"><span><strong>' + esc(course.title) + '</strong><small>' + esc(course.level) + ' · ' + course.lessons.length + '개 글</small></span></a>' +
     '<ol class="map-list">' + course.lessons.map((slug) => '<li><a href="../posts/' + esc(slug) + '.html">' + esc(postBySlug.get(slug).title) + '</a></li>').join("") + '</ol></section>').join("");
   const jump = [["map-posts", classes.length, "개 코스", publishedPosts.length + "편 탐구 글"], ["map-categories", indexableCategories.length, "개 분류", "분류별 가이드"], ["map-columns", publishedColumns.length, "편", "칼럼·이슈"], ["map-info", 9, "개", "안내·정책"]];
-  const info = [["../index.html", "홈"], ["../classes/index.html", "탐구 클래스"], ["../posts/index.html", "전체 탐구 글"], ["../books/index.html", "추천도서"], ["../about/index.html", "사이트 소개"], ["../author/index.html", "운영자 소개"], ["../contact/index.html", "문의하기"]];
+  const info = [["/", "홈"], ["../classes/index.html", "탐구 클래스"], ["../posts/index.html", "전체 탐구 글"], ["../books/index.html", "추천도서"], ["../about/index.html", "사이트 소개"], ["../author/index.html", "운영자 소개"], ["../contact/index.html", "문의하기"]];
   const policy = [["../privacy/index.html", "개인정보처리방침"], ["../terms/index.html", "이용약관"], ["../disclaimer/index.html", "면책고지"]];
   const body = '<section class="section map-page"><div class="container"><h1>사이트맵</h1><p class="lead">탐구보고서 작성 가이드의 모든 주요 페이지를 한곳에서 확인할 수 있습니다.</p>' +
     '<nav class="map-jump" aria-label="사이트맵 구역">' + jump.map(([id, n, unit, label]) => '<a href="#' + id + '"><strong>' + n + '</strong><span>' + unit + '</span><em>' + label + '</em></a>').join("") + '</nav>' +
