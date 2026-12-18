@@ -104,6 +104,7 @@
 
   function url(path) {
     var normalized = path || "index.html";
+    if (normalized === "index.html") return "/";
     if (/^(https?:|mailto:|#)/.test(normalized)) return normalized;
     return basePath + "/" + normalized.replace(/^\.\//, "");
   }
