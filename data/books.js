@@ -101,5 +101,16 @@ window.SiteData.books = [
   "year": "2023",
   "edition": "10주년·200쇄 기념판",
   "isbn": "9788934972464"
+},
+{
+  "label": "우주 규모 읽기 경로",
+  "postSlug": "cosmos-scale-reading-inquiry",
+  "title": "코스모스",
+  "author": "칼 세이건",
+  "translator": "홍승수",
+  "publisher": "사이언스북스",
+  "year": "2006",
+  "edition": "특별판",
+  "isbn": "9788983711892"
 }
 ];
