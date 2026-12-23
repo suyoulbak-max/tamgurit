@@ -171,7 +171,8 @@ window.SiteData.classes = [
       "정책이나 역사 해석에는 하나의 정답이 없는 경우가 많습니다. 찬반을 나누는 데서 멈추지 않고 판단 기준과 그 기준의 한계를 함께 밝히는 것이 이 코스의 공통 원칙입니다."
     ],
     threeLines: ["주장보다 먼저 어떤 자료를 어떤 기준으로 읽을지 정합니다.", "같은 문제를 둘 이상의 관점이나 학문 분야로 비교합니다.", "판단 기준과 자료의 한계를 결론에 함께 씁니다."],
-    lessons: ["humanities-social-topic-examples", "social-policy-two-sides-report", "korean-literature-career-report", "english-source-based-report", "grade-1-korean-history-business-accounting-inquiry", "grade-1-korean-history-before-liberation-four-inquiry-topics", "grade-3-social-culture-four-track-inquiry-guide", "law-police-administration-inquiry-rights-safety", "politics-to-economics-career-change-inquiry-topics"],
+    lessons: ["humanities-social-topic-examples", "social-policy-two-sides-report", "korean-literature-career-report", "english-source-based-report", "grade-1-korean-history-business-accounting-inquiry", "grade-1-korean-history-before-liberation-four-inquiry-topics", "grade-3-social-culture-four-track-inquiry-guide", "law-police-administration-inquiry-rights-safety", "politics-to-economics-career-change-inquiry-topics",
+      "grade-1-integrated-social2-biotechnology-inquiry"],
     apply: "관심 있는 사회 문제를 하나 고르고, 2편처럼 효과와 부작용을 비교할 기준 두세 개를 먼저 정하세요. 자료 종류에 따라 문학·영어는 3·4편, 역사는 5·6편, 조사 방법은 7편을 참고하면 됩니다.",
     faq: [
       { q: "인문사회 보고서에도 자료 출처가 꼭 필요한가요?", a: "필요합니다. 의견만으로는 근거를 확인할 수 없습니다. 공식 통계·사료·원문처럼 다시 찾아볼 수 있는 자료를 쓰고 출처를 밝혀야 합니다." },
