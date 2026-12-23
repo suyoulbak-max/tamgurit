@@ -26,7 +26,7 @@ const record = {
   summary: '서울대 2027 정시 나군 수능위주 일반전형은 1월 15일 18시 이후 1단계 합격자 발표와 면접조 발표를 함께 합니다. 전형료 납부 기간, 모집단위별 면접 날짜와 10분 안팎 방식, 미응시·전형료 미납이 뜻하는 바를 요강 기준으로 정리했습니다.',
   kind: 'issue',
   ads: false,
-  authorName: '탐구가이드 편집팀',
+  authorName: '탐구보고서 플러스 편집팀',
   publishedAt: '2026-12-19',
   updatedAt: '2026-12-19',
   relatedPostSlugs: [

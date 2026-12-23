@@ -7040,7 +7040,7 @@ window.SiteData.posts = [
     "common-math2-reading-geometry-sets-logic-inquiry",
     "research-report-first-time-writing-guide"
   ],
-  "authorName": "탐구가이드 편집팀",
+  "authorName": "탐구보고서 플러스 편집팀",
   "status": "published",
   "featured": false,
   "publishedAt": "2026-12-12",
@@ -7219,7 +7219,7 @@ window.SiteData.posts = [
     "semester-record-final-check-research-report",
     "iodine-clock-temperature-starch-follow-up-inquiry"
   ],
-  "authorName": "탐구가이드 편집팀",
+  "authorName": "탐구보고서 플러스 편집팀",
   "status": "published",
   "featured": false,
   "publishedAt": "2026-12-14",
@@ -7298,7 +7298,7 @@ window.SiteData.posts = [
     "research-report-first-time-writing-guide",
     "research-report-evaluation-rubric"
   ],
-  "authorName": "탐구가이드 편집팀",
+  "authorName": "탐구보고서 플러스 편집팀",
   "status": "published",
   "featured": false,
   "publishedAt": "2026-12-16",
@@ -7377,7 +7377,7 @@ window.SiteData.posts = [
     "student-record-natural-connection",
     "research-report-vs-thesis-record-performance-assessment"
   ],
-  "authorName": "탐구가이드 편집팀",
+  "authorName": "탐구보고서 플러스 편집팀",
   "status": "published",
   "featured": false,
   "publishedAt": "2026-12-16",
@@ -7734,7 +7734,7 @@ window.SiteData.posts = [
     "grade-1-research-report-start",
     "grade-3-social-culture-four-track-inquiry-guide"
   ],
-  "authorName": "탐구가이드 편집팀",
+  "authorName": "탐구보고서 플러스 편집팀",
   "status": "published",
   "featured": true,
   "publishedAt": "2026-12-19",
@@ -7818,7 +7818,7 @@ window.SiteData.posts = [
     "science-limit-analysis-guide",
     "student-record-natural-connection"
   ],
-  "authorName": "탐구가이드 편집팀",
+  "authorName": "탐구보고서 플러스 편집팀",
   "status": "published",
   "featured": true,
   "publishedAt": "2026-12-19",
@@ -7911,7 +7911,7 @@ window.SiteData.posts = [
     "과학·우주",
     "단위 변환"
   ],
-  "authorName": "탐구가이드 편집팀",
+  "authorName": "탐구보고서 플러스 편집팀",
   "status": "published",
   "featured": false,
   "publishedAt": "2026-12-20",
@@ -7927,7 +7927,7 @@ window.SiteData.posts = [
     ],
     "ads": false,
     "fullArticle": true,
-    "authorName": "탐구가이드 편집팀",
+    "authorName": "탐구보고서 플러스 편집팀",
     "status": "published",
     "publishedAt": "2026-12-20",
     "updatedAt": "2026-12-20",
@@ -8012,7 +8012,7 @@ window.SiteData.posts = [
     ],
     "ads": false,
     "fullArticle": true,
-    "authorName": "탐구가이드 편집팀",
+    "authorName": "탐구보고서 플러스 편집팀",
     "status": "published",
     "publishedAt": "2026-12-20",
     "updatedAt": "2026-12-20",
@@ -8108,7 +8108,7 @@ window.SiteData.posts = [
   "publishedAt": "2026-12-21",
   "updatedAt": "2026-12-21",
   "status": "published",
-  "authorName": "탐구가이드 편집팀",
+  "authorName": "탐구보고서 플러스 편집팀",
   "ads": false,
   "fullArticle": true,
   "summaryPoints": [
@@ -8192,7 +8192,7 @@ window.SiteData.posts = [
   "publishedAt": "2026-12-21",
   "updatedAt": "2026-12-21",
   "status": "published",
-  "authorName": "탐구가이드 편집팀",
+  "authorName": "탐구보고서 플러스 편집팀",
   "ads": false,
   "fullArticle": true,
   "summaryPoints": [
@@ -8277,7 +8277,7 @@ window.SiteData.posts = [
     "publishedAt": "2026-12-22",
     "updatedAt": "2026-12-22",
     "status": "published",
-    "authorName": "탐구가이드 편집팀",
+    "authorName": "탐구보고서 플러스 편집팀",
     "ads": false,
     "fullArticle": true,
     "summaryPoints": [
@@ -8363,7 +8363,7 @@ window.SiteData.posts = [
     "publishedAt": "2026-12-23",
     "updatedAt": "2026-12-23",
     "status": "published",
-    "authorName": "탐구가이드 편집팀",
+    "authorName": "탐구보고서 플러스 편집팀",
     "ads": false,
     "fullArticle": true,
     "summaryPoints": [
@@ -8457,7 +8457,7 @@ window.SiteData.posts = [
     "publishedAt": "2026-12-23",
     "updatedAt": "2026-12-23",
     "status": "published",
-    "authorName": "탐구가이드 편집팀",
+    "authorName": "탐구보고서 플러스 편집팀",
     "ads": false,
     "fullArticle": true,
     "summaryPoints": [
