@@ -112,5 +112,27 @@ window.SiteData.books = [
   "year": "2006",
   "edition": "특별판",
   "isbn": "9788983711892"
-}
+},
+  {
+    "label": "결과·권리·인격 읽기",
+    "postSlug": "justice-reading-result-rights-person",
+    "title": "정의란 무엇인가",
+    "author": "마이클 샌델",
+    "translator": "김명철",
+    "publisher": "와이즈베리",
+    "year": "2014",
+    "edition": "2014년 11월 20일 판",
+    "isbn": "9788937834790"
+  },
+  {
+    "label": "결과 계산의 확장",
+    "postSlug": "justice-reading-result-rights-person",
+    "title": "공리주의",
+    "author": "존 스튜어트 밀",
+    "translator": "서병훈",
+    "publisher": "책세상",
+    "year": "2007",
+    "edition": "책세상문고·고전의 세계 062",
+    "isbn": "9788970136226"
+  }
 ];
