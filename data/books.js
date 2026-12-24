@@ -134,5 +134,16 @@ window.SiteData.books = [
     "year": "2007",
     "edition": "책세상문고·고전의 세계 062",
     "isbn": "9788970136226"
+  },
+  {
+    "label": "문명 조건의 비교",
+    "postSlug": "guns-germs-steel-geography-reading-inquiry",
+    "title": "총, 균, 쇠",
+    "author": "재레드 다이아몬드",
+    "translator": "강주헌",
+    "publisher": "김영사",
+    "year": "2023",
+    "edition": "출간 25주년 기념 뉴에디션",
+    "isbn": "9788934951711"
   }
 ];
