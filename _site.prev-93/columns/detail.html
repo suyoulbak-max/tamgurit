@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <script>
+    (function () {
+      var s = new URLSearchParams(location.search).get("slug");
+      if (s) location.replace(s.replace(/[^a-z0-9-]/g, "") + ".html");
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>탐구보고서 플러스</title>
+  <meta name="description" content="탐구보고서 플러스의 정보 페이지입니다.">
+  <link rel="canonical" href="./">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+  <link rel="preload" href="../assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/style.css?v=content-913d0ea769">
+</head>
+<body data-page="column-detail">
+  <div id="app"></div>
+  <script src="../data/site.config.js?v=content-855cf268ab"></script>
+  <script src="../data/categories.js?v=20260708-4"></script>
+  <script src="../data/posts.js?v=20260922-content-927e4f4e23"></script>
+  <script src="../data/columns.js?v=content-d71ca8e15d"></script>
+  <script src="../assets/js/app.js?v=20260922-adsense-content-e90b93af2d"></script>
+</body>
+</html>
