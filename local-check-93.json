@@ -1,0 +1,216 @@
+{
+ "slug": "grade-2-film-media-career-inquiry",
+ "results": [
+  {
+   "name": "static-desktop: h1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-desktop: canonical",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-desktop: no ads",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-desktop: no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-desktop: thumbnail bytes",
+   "ok": true,
+   "detail": "{\"x\":178,\"y\":264.078125,\"width\":662,\"height\":372.375}"
+  },
+  {
+   "name": "static-desktop: class module",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-desktop: class position 17",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-desktop: related link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-desktop: full body coverage",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forced-client-desktop: marker disabled",
+   "ok": true,
+   "detail": "false"
+  },
+  {
+   "name": "forced-client-desktop: h1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forced-client-desktop: canonical",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forced-client-desktop: no ads",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forced-client-desktop: no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forced-client-desktop: thumbnail bytes",
+   "ok": true,
+   "detail": "{\"x\":178,\"y\":264.109375,\"width\":662,\"height\":372.375}"
+  },
+  {
+   "name": "forced-client-desktop: related link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forced-client-desktop: full body coverage",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "class-desktop: class post present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "class-desktop: class total 17",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "class-desktop: class json position 17",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "class-desktop: class no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-mobile: h1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-mobile: canonical",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-mobile: no ads",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-mobile: no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-mobile: thumbnail bytes",
+   "ok": true,
+   "detail": "{\"x\":71,\"y\":340.3125,\"width\":233,\"height\":131.0625}"
+  },
+  {
+   "name": "static-mobile: class module",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-mobile: class position 17",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-mobile: related link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "static-mobile: full body coverage",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forced-client-mobile: marker disabled",
+   "ok": true,
+   "detail": "false"
+  },
+  {
+   "name": "forced-client-mobile: h1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forced-client-mobile: canonical",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forced-client-mobile: no ads",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forced-client-mobile: no overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forced-client-mobile: thumbnail bytes",
+   "ok": true,
+   "detail": "{\"x\":71,\"y\":340.828125,\"width\":233,\"height\":131.0625}"
+  },
+  {
+   "name": "forced-client-mobile: related link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "forced-client-mobile: full body coverage",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "class-mobile: class post present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "class-mobile: class total 17",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "class-mobile: class json position 17",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "class-mobile: class no overflow",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "pass": true
+}
