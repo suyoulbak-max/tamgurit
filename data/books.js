@@ -145,5 +145,17 @@ window.SiteData.books = [
     "year": "2023",
     "edition": "출간 25주년 기념 뉴에디션",
     "isbn": "9788934951711"
+  },
+  {
+    "label": "교육·선택 읽기",
+    "postSlug": "beneath-the-wheel-reading-education-choice",
+    "title": "수레바퀴 아래서",
+    "author": "헤르만 헤세",
+    "translator": "김이섭",
+    "publisher": "민음사",
+    "year": "2001",
+    "edition": "세계문학전집 50",
+    "isbn": "9788937460500"
   }
+
 ];
