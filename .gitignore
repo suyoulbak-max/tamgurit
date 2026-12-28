@@ -13,4 +13,5 @@ Thumbs.db
 node_modules/
 dist/
 _site/
+_site.prev*/
 build/

@@ -18,7 +18,7 @@ const post = {
   publishedAt: "2026-12-28",
   updatedAt: "2026-12-28",
   status: "published",
-  authorName: "탐구가이드 편집팀",
+  authorName: "탐구보고서 플러스 편집팀",
   ads: false,
   fullArticle: true,
   summaryPoints: [

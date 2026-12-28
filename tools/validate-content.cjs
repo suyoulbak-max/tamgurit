@@ -183,6 +183,18 @@ if (enhancedPosts.length < 5) {
   });
 });
 
+for (const item of [...(data.posts || []), ...(data.columns || [])]) {
+  if (item.authorName !== data.config.ownerName) {
+    errors.push(`${item.slug} authorName must be "${data.config.ownerName}", got "${item.authorName}"`);
+  }
+  // Without this exact markup a table has no grid lines and its numbers break across lines on phones.
+  const content = String(item.content || "");
+  const tables = content.split("<table").length - 1;
+  if (content.split('<div class="table-wrap"><table class="guide-table">').length - 1 !== tables) {
+    errors.push(`${item.slug} tables must be written as <div class="table-wrap"><table class="guide-table">...</table></div>`);
+  }
+}
+
 const banned = ["합격 보장", "무조건 합격", "마스터키", "대학이 좋아하는 주제"];
 for (const post of data.posts || []) {
   const haystack = JSON.stringify({ ...post, avoidExpressions: [] });
