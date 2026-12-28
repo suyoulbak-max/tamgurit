@@ -156,6 +156,17 @@ window.SiteData.books = [
     "year": "2001",
     "edition": "세계문학전집 50",
     "isbn": "9788937460500"
+  },
+  {
+    "label": "수학·증명 서사 읽기",
+    "postSlug": "fermat-last-theorem-reading-history-proof",
+    "title": "페르마의 마지막 정리",
+    "author": "사이먼 싱",
+    "translator": "박병철",
+    "publisher": "영림카디널",
+    "year": "2022",
+    "edition": "개정판",
+    "isbn": "9788984012554"
   }
 
 ];
