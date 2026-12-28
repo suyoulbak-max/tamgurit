@@ -293,7 +293,7 @@
       footerLink("면책고지", "disclaimer/index.html") +
       "</nav></div>" +
       '<div class="container footer-bottom"><span>© 2026 ' + escapeHtml(site.config.name || "탐구보고서 플러스") + " · 운영자 " + escapeHtml(site.config.ownerName || "운영자") + "</span>" +
-      '<a href="' + url("contact/index.html") + '">문의 양식으로 연락하기</a></div></footer>';
+      '<a href="' + url("contact/index.html") + '">' + (page === "home" ? "문의하기" : "문의 양식으로 연락하기") + '</a></div></footer>';
   }
 
   function layout(content) {

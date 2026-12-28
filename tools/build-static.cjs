@@ -155,7 +155,7 @@ function searchIndex() {
   return JSON.stringify(entries);
 }
 
-function footer(prefix) {
+function footer(prefix, page) {
   const p = prefix || "";
   return '<section class="footer-cta"><div class="container footer-cta-inner">' +
     '<div class="footer-cta-icon" aria-hidden="true">&#9993;</div><h2>궁금한 점이 있으신가요?</h2>' +
@@ -167,7 +167,7 @@ function footer(prefix) {
     '<nav class="footer-column" aria-label="읽을거리"><h2>읽을거리</h2>' + '<a href="' + p + 'columns/index.html">칼럼·이슈</a>' + '<a href="' + p + 'columns/index.html#issues">입시·교육 이슈</a>' + '<a href="' + p + 'books/index.html">추천도서</a>' + '<a href="' + p + 'sitemap/index.html">사이트맵</a>' + '</nav>' +
     '<nav class="footer-column" aria-label="정보"><h2>정보</h2>' + '<a href="' + p + 'about/index.html">소개</a>' + '<a href="' + p + 'author/index.html">운영자</a>' + '<a href="' + p + 'contact/index.html">문의하기</a>' + '<a href="' + p + 'privacy/index.html">개인정보처리방침</a>' + '<a href="' + p + 'terms/index.html">이용약관</a>' + '<a href="' + p + 'disclaimer/index.html">면책고지</a>' + '</nav></div>' +
     '<div class="container footer-bottom"><span>© 2026 ' + esc(config.name) + ' · 운영자 ' + esc(config.ownerName) + '</span>' +
-    '<a href="' + p + 'contact/index.html">문의 양식으로 연락하기</a></div></footer>';
+    '<a href="' + p + 'contact/index.html">' + (page === "home" ? "문의하기" : "문의 양식으로 연락하기") + '</a></div></footer>';
 }
 
 function documentHtml({ title, description, canonical, prefix = "", body, type = "website", schemas = [], naver = false, page = "", slug = "", scripts = false, ads = true, image = null, shareScript = false, robots = "index, follow" }) {
@@ -196,7 +196,7 @@ function documentHtml({ title, description, canonical, prefix = "", body, type =
     '<link rel="preload" href="' + prefix + 'assets/fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>\n' +
     schemas.map((schema) => '<script type="application/ld+json"' + (schema['@type'] === 'WebSite' ? ' id="website-schema"' : '') + '>' + jsonld(schema) + '</script>\n').join("") +
     '<link rel="stylesheet" href="' + prefix + 'assets/css/style.css?v=' + CSS_VERSION + '">\n</head>\n' +
-    '<body' + (page ? ' data-page="' + esc(page) + '"' : '') + (slug ? ' data-slug="' + esc(slug) + '"' : '') + ' data-prerendered="true"><div id="app">' + header(prefix) + '<main id="main-content" tabindex="-1">' + body + '</main>' + footer(prefix) + '</div>\n' +
+    '<body' + (page ? ' data-page="' + esc(page) + '"' : '') + (slug ? ' data-slug="' + esc(slug) + '"' : '') + ' data-prerendered="true"><div id="app">' + header(prefix) + '<main id="main-content" tabindex="-1">' + body + '</main>' + footer(prefix, page) + '</div>\n' +
     (scripts ? '<script src="' + prefix + 'data/site.config.js?v=' + CONFIG_VERSION + '"></script>\n<script src="' + prefix + 'data/categories.js?v=20260708-4"></script>\n<script src="' + prefix + 'data/posts.js?v=' + POSTS_VERSION + '"></script>\n<script src="' + prefix + 'data/columns.js?v=' + COLUMNS_VERSION + '"></script>\n<script src="' + prefix + 'assets/js/app.js?v=' + BUILD_VERSION + '"></script>\n' : '') +
     (page === "contact" ? '<script src="' + prefix + 'assets/js/contact.js?v=' + CONTACT_VERSION + '" defer></script>\n' : '') +
     (shareScript ? '<script src="' + prefix + 'assets/js/share.js?v=' + SHARE_VERSION + '" defer></script>\n' : '') +
