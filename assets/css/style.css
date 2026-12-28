@@ -2890,6 +2890,8 @@ ul.map-list li span { flex: none; color: var(--muted); font-size: 0.82rem; }
 .guide-table th, .guide-table td { padding: 11px 16px; border-top: 1px solid var(--line); line-height: 1.65; text-align: left; vertical-align: top; }
 .guide-table thead th { background: var(--paper); color: var(--muted); font-size: var(--type-small); }
 .guide-table tbody th { white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+.table-wrap th, .table-wrap td { overflow-wrap: break-word; }
 .guide-more { color: var(--muted); font-size: 0.95rem; }
 .cite { font-size: 0.8em; font-weight: 700; text-decoration: none; vertical-align: super; }
 .guide-refs { margin-top: 24px; }

@@ -504,6 +504,7 @@
       if (scope && /^(row|col|rowgroup|colgroup)$/.test(scope)) attrs += ' scope="' + scope + '"';
     }
 
+    if (tag === "table") return '<div class="table-wrap"><table' + attrs + ">" + sanitizeChildren(node) + "</table></div>";
     return "<" + tag + attrs + ">" + sanitizeChildren(node) + "</" + tag + ">";
   }
 
