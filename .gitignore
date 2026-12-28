@@ -1,0 +1,16 @@
+.agents/
+.codex/
+.codegraph
+.superpowers/
+outputs/
+work/
+.env
+
+.DS_Store
+Thumbs.db
+*.log
+
+node_modules/
+dist/
+_site/
+build/
