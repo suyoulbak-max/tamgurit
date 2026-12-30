@@ -167,6 +167,16 @@ window.SiteData.books = [
     "year": "2022",
     "edition": "개정판",
     "isbn": "9788984012554"
+  },
+  {
+    "label": "사회·분배/접근성 읽기",
+    "postSlug": "why-world-hungry-reading-distribution-claims",
+    "title": "왜 세계의 절반은 굶주리는가?",
+    "author": "장 지글러",
+    "translator": "유영미",
+    "publisher": "갈라파고스",
+    "year": "2016",
+    "edition": "개정증보판",
+    "isbn": "9791187038030"
   }
-
 ];
