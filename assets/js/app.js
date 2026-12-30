@@ -479,6 +479,9 @@
 
     var tag = node.tagName.toLowerCase();
     if (blockedContentTags.indexOf(tag) >= 0) return "";
+    if (tag === "div" && node.getAttribute("class") === "notice-box") {
+      return '<div class="notice-box">' + sanitizeChildren(node) + "</div>";
+    }
     if (allowedTags.indexOf(tag) < 0) return sanitizeChildren(node);
     if (tag === "br") return "<br>";
     if (tag === "img") {
