@@ -98,7 +98,7 @@ async function assertNewBadges(page) {
   });
   page.on("pageerror", (err) => consoleErrors.push(`pageerror: ${err.message}`));
 
-  await page.goto("http://127.0.0.1:8123/", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/", { waitUntil: "load" });
   const homeText = await page.locator("body").innerText();
   assert(homeText.includes("과목 선택에서 탐구보고서·세특·대입 면접까지"), "home missing hero text");
   assert(await page.title() === '탐구보고서 작성·고교학점제 과목 선택 | 탐구보고서 플러스', 'home search title must be separate from the brand name');
@@ -110,7 +110,7 @@ async function assertNewBadges(page) {
   await assertNewBadges(page);
   await page.screenshot({ path: path.join(outDir, "home-desktop.png"), fullPage: true });
 
-  await page.goto("http://127.0.0.1:8123/posts/grade-3-interview-ready-report.html", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/posts/grade-3-interview-ready-report.html", { waitUntil: "load" });
   const detailText = await page.locator("body").innerText();
   const detailSource = sourceContext.window.SiteData.posts.find(post => post.slug === "grade-3-interview-ready-report");
   if (!detailSource.fullArticle) {
@@ -132,13 +132,13 @@ async function assertNewBadges(page) {
   assert((await page.locator('link[rel="canonical"]').getAttribute("href") || "").endsWith("/posts/grade-3-interview-ready-report.html"), "detail canonical must stay clean");
   await page.screenshot({ path: path.join(outDir, "post-detail-desktop.png"), fullPage: true });
 
-  await page.goto("http://127.0.0.1:8123/posts/diabetes-machine-learning-follow-up-four-tracks.html?slug=diabetes-machine-learning-follow-up-four-tracks", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/posts/diabetes-machine-learning-follow-up-four-tracks.html?slug=diabetes-machine-learning-follow-up-four-tracks", { waitUntil: "load" });
   const richDetail = page.locator(".article-body");
   assert(await richDetail.locator("h2", { hasText: "1. 1학년 탐구의 한계 도출과 2~3학년 Bridge 연결" }).count() === 1, "forced client render must preserve rich content h2 heading");
   assert(await richDetail.locator("h3", { hasText: "트랙 A. AI·소프트웨어·데이터사이언스 계열" }).count() === 1, "forced client render must preserve rich content h3 heading");
   assert(await richDetail.locator("blockquote").count() >= 1, "forced client render must preserve rich content blockquote");
 
-  await page.goto("http://127.0.0.1:8123/columns/", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/columns/", { waitUntil: "load" });
   const columnsText = await page.locator("body").textContent();
   assert(columnsText.includes("윤리적 딜레마를 결론부에 담는 구체적 작성법"), "columns missing ethical dilemma column");
   assert(columnsText.includes("인문사회 계열 보고서에서 정책의 양면성을 비판하는 법"), "columns missing policy two-sidedness column");
@@ -151,12 +151,12 @@ async function assertNewBadges(page) {
   await page.screenshot({path:path.join(outDir,'columns-issues-desktop.png'),fullPage:true});
   await page.screenshot({ path: path.join(outDir, "columns-desktop.png"), fullPage: true });
 
-  await page.goto("http://127.0.0.1:8123/columns/detail.html?slug=how-to-write-ethical-dilemma-conclusion", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/columns/detail.html?slug=how-to-write-ethical-dilemma-conclusion", { waitUntil: "load" });
   const columnDetailText = await page.locator("body").innerText();
   assert(columnDetailText.includes("윤리적 딜레마를 결론부에 담는 구체적 작성법"), "ethical dilemma column detail missing title");
   assert(columnDetailText.includes("브릿지"), "ethical dilemma column detail missing bridge paragraph");
 
-  await page.goto("http://127.0.0.1:8123/", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/", { waitUntil: "load" });
   await page.evaluate(() => {
     const newSlugs = [
       "grade-2-3-track-evaluation-rubric",
@@ -175,7 +175,7 @@ async function assertNewBadges(page) {
     const response = await route.fetch();
     await route.fulfill({response, body:(await response.text()).replace('data-prerendered="true"', 'data-prerendered="false"')});
   });
-  await page.goto("http://127.0.0.1:8123/categories/track-guide.html", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/categories/track-guide.html", { waitUntil: "load" });
   const trackText = await page.locator("body").innerText();
   await assertNewBadges(page);
   assert(trackText.includes("고2·고3 전공계열별 탐구보고서 평가 루브릭"), "stored data should merge new track rubric post");
@@ -183,7 +183,7 @@ async function assertNewBadges(page) {
   assert(trackText.includes("계열별 탐구보고서 평가 사례와 면접 검증 포인트"), "stored data should merge evaluation-cases post");
   await page.evaluate(() => window.localStorage.removeItem("researchGuideData"));
 
-  await page.goto("http://127.0.0.1:8123/", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/", { waitUntil: "load" });
   await page.evaluate(() => {
     const newSlugs = [
       "how-to-write-ethical-dilemma-conclusion",
@@ -197,13 +197,13 @@ async function assertNewBadges(page) {
       columns: oldColumns,
     }));
   });
-  await page.goto("http://127.0.0.1:8123/columns/", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/columns/", { waitUntil: "load" });
   const mergedColumnsText = await page.locator("body").textContent();
   assert(mergedColumnsText.includes("윤리적 딜레마를 결론부에 담는 구체적 작성법"), "stored data should merge ethical dilemma column");
   assert(mergedColumnsText.includes("인문사회 계열 보고서에서 정책의 양면성을 비판하는 법"), "stored data should merge policy column");
   await page.evaluate(() => window.localStorage.removeItem("researchGuideData"));
 
-  await page.goto("http://127.0.0.1:8123/contact/index.html", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/contact/index.html", { waitUntil: "load" });
   assert(await page.locator("form[data-contact-form]").count() === 1, "contact must provide a real submission form");
   const contactForm = page.locator("form[data-contact-form]");
   assert(await contactForm.getAttribute("action") === "https://api.web3forms.com/submit", "contact must use the Web3Forms endpoint");
@@ -251,13 +251,13 @@ async function assertNewBadges(page) {
   assert(contactRequests[2].email === "reader@example.org", "the entered email must be passed for replies");
   assert(!Object.hasOwn(contactRequests[2], "to") && !Object.hasOwn(contactRequests[2], "ccemail"), "recipient routing must use the access key only");
   await page.screenshot({ path: path.join(outDir, "contact-form-success.png"), fullPage: true });
-  await page.goto("http://127.0.0.1:8123/contact/?slug=unknown", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/contact/?slug=unknown", { waitUntil: "load" });
   assert(await page.locator("form[data-contact-form]").count() === 1, "a query must preserve the current contact form");
   await page.setViewportSize({ width: 375, height: 812 });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile contact form must not overflow");
   await page.screenshot({ path: path.join(outDir, "contact-form-mobile.png"), fullPage: true });
   await page.setViewportSize({ width: 1366, height: 900 });
-  await page.goto("http://127.0.0.1:8123/categories/?slug=unknown", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/categories/?slug=unknown", { waitUntil: "load" });
   assert(await page.locator(".cat-card").count() > 0, "an unknown category query must preserve the category index");
 
   const rewrittenPosts = sourceContext.window.SiteData.posts.filter((post) => post.ads === false);
@@ -267,7 +267,7 @@ async function assertNewBadges(page) {
       const requests = [];
       const onRequest = (request) => { if (/googlesyndication|doubleclick|googleadservices/.test(request.url())) requests.push(request.url()); };
       page.on("request", onRequest);
-      const response = await page.goto(`http://127.0.0.1:8123/posts/${post.slug}.html`, { waitUntil: "networkidle" });
+      const response = await page.goto(`http://127.0.0.1:8123/posts/${post.slug}.html`, { waitUntil: "load" });
       assert(response.status() === 200, `${post.slug}: direct navigation failed`);
       assert(await page.locator("h1").innerText() === post.title, `${post.slug}: wrong article`);
       const sourceHeadings = Array.from(post.content.matchAll(/<h2[^>]*>(.*?)<\/h2>/g), (match) => match[1].replace(/<[^>]+>/g, "").trim());
@@ -285,12 +285,12 @@ async function assertNewBadges(page) {
       page.off("request", onRequest);
     }
   }
-  await page.goto("http://127.0.0.1:8123/posts/grade-3-interview-ready-report.html?slug=ai-ethics-research-report", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/posts/grade-3-interview-ready-report.html?slug=ai-ethics-research-report", { waitUntil: "load" });
   assert(await page.locator("body").getAttribute("data-slug") === "grade-3-interview-ready-report", "query must not substitute a different article on an advertising page");
   assert(await page.locator("h1").innerText() === sourceContext.window.SiteData.posts.find((post) => post.slug === "grade-3-interview-ready-report").title, "query must preserve the canonical article body");
   await page.setViewportSize({ width: 1366, height: 900 });
 
-  await page.goto("http://127.0.0.1:8123/admin/", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/admin/", { waitUntil: "load" });
   const adminLoginText = await page.locator("body").innerText();
   assert(adminLoginText.includes("데모 보기"), "admin missing read-only demo login");
   assert(adminLoginText.includes("수정·삭제·가져오기는 비활성화"), "admin missing read-only warning");
@@ -302,21 +302,21 @@ async function assertNewBadges(page) {
   await page.screenshot({ path: path.join(outDir, "admin-dashboard-desktop.png"), fullPage: true });
 
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("http://127.0.0.1:8123/", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/", { waitUntil: "load" });
   const mobileHeaderBox = await page.locator(".site-header").boundingBox();
   await assertHomeSpacing(page);
   await assertNewBadges(page);
   await page.getByRole('link', {name:'입시·교육 이슈',exact:true}).click();
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('load');
   await page.locator('#issues .post-row').first().waitFor({state:'visible'});
   assert(new URL(page.url()).hash === '#issues', 'mobile home must link directly to issues');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth), 'mobile issue page must not overflow');
   await page.screenshot({path:path.join(outDir,'columns-issues-mobile.png'),fullPage:true});
-  await page.goto("http://127.0.0.1:8123/", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/", { waitUntil: "load" });
   assert(mobileHeaderBox && mobileHeaderBox.width <= 390, "mobile header width overflow");
   await page.screenshot({ path: path.join(outDir, "home-mobile.png"), fullPage: true });
 
-  await page.goto("http://127.0.0.1:8123/posts/grade-3-interview-ready-report.html", { waitUntil: "networkidle" });
+  await page.goto("http://127.0.0.1:8123/posts/grade-3-interview-ready-report.html", { waitUntil: "load" });
   const mobileMetrics = await page.evaluate(() => ({
     bodyWidth: document.body.scrollWidth,
     viewportWidth: window.innerWidth,
