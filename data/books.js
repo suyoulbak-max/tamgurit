@@ -178,5 +178,16 @@ window.SiteData.books = [
     "year": "2016",
     "edition": "개정증보판",
     "isbn": "9791187038030"
+  },
+  {
+    "label": "과학·수면/건강 읽기",
+    "postSlug": "we-sleep-reading-science-recovery",
+    "title": "우리는 왜 잠을 자야 할까",
+    "author": "매슈 워커",
+    "translator": "이한음",
+    "publisher": "열린책들",
+    "year": "2019",
+    "edition": "양장본",
+    "isbn": "9788932919584"
   }
 ];
